@@ -505,14 +505,14 @@ function renderPanel3(data: ProcessedDemoData, view: DhView): string {
   `;
 }
 
-// The KDF input is literally F ‖ DH1 ‖ DH2 ‖ … concatenated, then hashed. This
+// The X3DH key material KM concatenates the DH blocks. HKDF receives F ‖ KM. This
 // makes that concrete: each colored DH chip is a 32-byte block; on entry they
 // slide into a single contiguous KM strip (with its true byte length shown),
 // which then feeds one HKDF box that emits the 32-byte SK. Reusing the owner
 // colors keeps every DHn region identifiable inside the assembled KM.
 function renderConvergence(legs: Leg[], skHex: string): string {
-  const blockCount = legs.length + 1; // +1 for the F domain separator
-  const kmBytes = blockCount * 32;
+  const kmBytes = legs.length * 32;
+  const inputBytes = 32 + kmBytes;
   const skShort = `${skHex.slice(0, 8)}…${skHex.slice(-8)}`;
   const fBlock = `<span class="km-block km-block--f" style="--i:0"><span class="km-block-label">F</span><span class="km-block-bytes">32 B · 0xFF…</span></span>`;
   const dhBlocks = legs
@@ -524,19 +524,18 @@ function renderConvergence(legs: Leg[], skHex: string): string {
   return `
     <div class="converge2" role="group" aria-label="How the shared secret is assembled from concatenated DH outputs">
       <p class="converge2-cap">
-        <b>Step 1 — concatenate.</b> The domain separator <b>F</b> and each 32-byte
-        DH output line up head-to-tail into one byte string
-        <code class="inline-code">KM</code> (${kmBytes} bytes):
+        <b>Step 1 — concatenate.</b> The ${legs.length} DH outputs form <code class="inline-code">KM</code> (${kmBytes} bytes).
+        Prepending the 32-byte domain separator <b>F</b> gives an HKDF input of ${inputBytes} bytes:
       </p>
-      <div class="km-strip" role="img" aria-label="Concatenated key material: F followed by ${legs.length} DH outputs, ${kmBytes} bytes total">
+      <div class="km-strip" role="img" aria-label="HKDF input: F followed by ${legs.length} DH outputs, ${inputBytes} bytes total">
         ${fBlock}${dhBlocks}
-        <span class="km-len">= ${kmBytes} bytes</span>
+        <span class="km-len">= ${inputBytes} bytes</span>
       </div>
       <div class="converge2-flow" aria-hidden="true">
-        <span class="km-arrow">↓ feed KM as HKDF input keying material</span>
+        <span class="km-arrow">↓ feed F ‖ KM into HKDF</span>
       </div>
       <p class="converge2-cap">
-        <b>Step 2 — hash.</b> HKDF-SHA-256 extracts and expands those ${kmBytes} bytes
+        <b>Step 2 — derive.</b> HKDF-SHA-256 extracts and expands those ${inputBytes} bytes
         into exactly 32 bytes of session key:
       </p>
       <div class="km-hkdf-row">
@@ -544,7 +543,7 @@ function renderConvergence(legs: Leg[], skHex: string): string {
         <span class="km-out-arrow" aria-hidden="true">→</span>
         <span class="km-sk"><span class="km-sk-label">SK</span><code class="km-sk-hex">${skShort}</code><span class="km-sk-bytes">32 B</span></span>
       </div>
-      <p class="small-note converge2-note">The secret <em>is</em> those concatenated DH bytes, hashed — not a lookup or a stored value. Change any DH block (try a break-it toggle) and this output changes with it.</p>
+      <p class="small-note converge2-note">The 32-byte shared secret is the output of HKDF-SHA-256 using the specified salt and application info.</p>
     </div>
   `;
 }
