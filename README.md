@@ -8,6 +8,12 @@
 
 This browser lab teaches the Extended Triple Diffie-Hellman (X3DH) handshake. It computes real X25519 Diffie-Hellman operations, HKDF-SHA-256, and XEdDSA signatures on signed prekeys. The signature binds a prekey to the **identity key in the offered bundle**; Alice must independently verify that this identity key belongs to Bob. The five-panel walkthrough demonstrates asynchronous setup while Bob is offline. A new whole-bundle substitution experiment shows a valid signed-prekey signature beside a mismatch against an independently trusted Bob identity fingerprint. The deliberately unpinned continuation lets the attacker derive Alice's key and decrypt her first message while Bob cannot. This distinguishes cryptographic bundle consistency from authentication of its owner.
 
+### Reading the key schedule and the first message
+
+With X25519, each Diffie–Hellman output occupies 32 bytes. Without a one-time prekey, DH1 through DH3 contribute 96 bytes. With the one-time prekey, DH4 brings that total to 128 bytes. The implementation prepends 32 bytes of `ff` before HKDF, giving 128 or 160 input bytes respectively. Both cases yield a 32-byte shared secret.
+
+For the initial encrypted message, X3DH includes the encoded identities of Alice and Bob as associated data. This lab’s AES-GCM helper supplies the IV and message without that associated data. The displayed round trip therefore demonstrates the lab’s message format. [Signal X3DH §§2.2 and 3.3](https://signal.org/docs/specifications/x3dh/).
+
 ## When to Use It
 
 - Use it for asynchronous secure messaging bootstrapping: X3DH is designed so the initiator can derive a shared secret from published prekeys even when the recipient is offline.
