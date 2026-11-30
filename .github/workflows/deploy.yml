@@ -38,7 +38,7 @@ concurrency:
 
 # Scope the focused checks to this push of the reviewed lesson.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '624b18cbf002888d7b3d2c35ba26db6ced736ea0' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '94d35954fc07f15b2887d9a1d9f69d2e8ef84a7d' }}
 
 jobs:
   build:
@@ -52,12 +52,12 @@ jobs:
         if: env.REVIEWED_FIX == 'true'
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '624b18cbf002888d7b3d2c35ba26db6ced736ea0'
+          test "$(git rev-parse HEAD^)" = '94d35954fc07f15b2887d9a1d9f69d2e8ef84a7d'
           changed=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml')
-          test "$changed" = "$(printf '%s\n' e2e/student-review.spec.ts src/ui.ts src/x3dh.ts)"
-          test "$(git hash-object e2e/student-review.spec.ts)" = "33f05332a80c480cd78e18536f4f453193ad3bca"
-          test "$(git hash-object src/ui.ts)" = "00bb5bc263997e541a048223d1426a857bb7a754"
-          test "$(git hash-object src/x3dh.ts)" = "1631180fff90380e7f8eecd1f7455f2038fb6543"
+          test "$changed" = "$(printf '%s\n' README.md e2e/research-review.spec.ts src/ui.ts)"
+          test "$(git hash-object README.md)" = "7e4a5980f61ce49c1670416b37dcdf3d9af998e4"
+          test "$(git hash-object e2e/research-review.spec.ts)" = "7e95db29da5dfc6b0132c1654a1a432a423d8879"
+          test "$(git hash-object src/ui.ts)" = "8c9be26a7bcdb1348aaf9308a172d71ffc27e087"
 
       - uses: actions/setup-node@v7
         with:
@@ -82,7 +82,7 @@ jobs:
 
       - name: Check the corrected student activity
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test --project=chromium e2e/key-material.spec.ts e2e/student-review.spec.ts
+        run: npx --no-install playwright test --project=chromium e2e/key-material.spec.ts e2e/student-review.spec.ts e2e/research-review.spec.ts
       - name: Accessibility gate (axe-core, WCAG A/AA)
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
@@ -93,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '23c8e2eba5b1791ca87266d6a10f511ce22720c07439a5c252b16888c0e4dcc3'
+          test "${actual%% *}" = '21df4f9c89cdcfea85c4321334c14bafca84091bb7988541c96d4d430f4271bb'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
