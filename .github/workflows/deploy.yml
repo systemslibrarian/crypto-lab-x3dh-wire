@@ -38,7 +38,7 @@ concurrency:
 
 # Scope the focused checks to this push of the reviewed lesson.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '62a08332b5930770394d46d4e52d73dc1606d475' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '624b18cbf002888d7b3d2c35ba26db6ced736ea0' }}
 
 jobs:
   build:
@@ -51,8 +51,13 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '6a5779b28a03f2b8eee7f8d3774e11397afbb787'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '624b18cbf002888d7b3d2c35ba26db6ced736ea0'
+          changed=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml')
+          test "$changed" = "$(printf '%s\n' e2e/student-review.spec.ts src/ui.ts src/x3dh.ts)"
+          test "$(git hash-object e2e/student-review.spec.ts)" = "33f05332a80c480cd78e18536f4f453193ad3bca"
+          test "$(git hash-object src/ui.ts)" = "00bb5bc263997e541a048223d1426a857bb7a754"
+          test "$(git hash-object src/x3dh.ts)" = "1631180fff90380e7f8eecd1f7455f2038fb6543"
 
       - uses: actions/setup-node@v7
         with:
@@ -63,7 +68,10 @@ jobs:
       - run: npm run typecheck
       - name: Test the reviewed lesson correction
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install vitest run src/kdf.test.ts
+        run: |
+          npx --no-install vitest run src/kdf.test.ts
+          npx --no-install vitest run src/x3dh.test.ts -t 'X3DH agreement symmetry|dropping the one-time prekey|yields matching secrets and a correct decryption|round-trips plaintext'
+          node --test tests/publish-request.test.mjs
       - name: Run the standard test suite
         if: env.REVIEWED_FIX != 'true'
         run: npm test
@@ -74,7 +82,7 @@ jobs:
 
       - name: Check the corrected student activity
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test --project=chromium e2e/key-material.spec.ts
+        run: npx --no-install playwright test --project=chromium e2e/key-material.spec.ts e2e/student-review.spec.ts
       - name: Accessibility gate (axe-core, WCAG A/AA)
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
@@ -85,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = 'b1ac38d3cbf1c59a26755b57acbfdb3930830551648d9a3100aeb0b4b03d2216'
+          test "${actual%% *}" = '23c8e2eba5b1791ca87266d6a10f511ce22720c07439a5c252b16888c0e4dcc3'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

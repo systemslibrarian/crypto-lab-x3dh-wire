@@ -51,7 +51,7 @@ export type DhSet = {
 export type InitialMessage = {
   ikAPub: Uint8Array;
   ekAPub: Uint8Array;
-  opkId: number;
+  opkId: number | null;
   iv: Uint8Array;
   ciphertext: Uint8Array;
 };
@@ -332,7 +332,7 @@ export async function buildDemoState(
   const initialMessage: InitialMessage = {
     ikAPub: alice.ikA.publicKey,
     ekAPub: ekAPubOnWire,
-    opkId: bundle.opkId,
+    opkId: withOpk ? bundle.opkId : null,
     iv: encrypted.iv,
     ciphertext: encrypted.ciphertext
   };

@@ -22,13 +22,13 @@ function shortHex(hex: string): string {
   return `${hex.slice(0, 8)}…${hex.slice(-8)}`;
 }
 
-function hexChip(bytes: Uint8Array | null, owner: "alice" | "bob" | "pub", secret: boolean, label: string): string {
+function hexChip(bytes: Uint8Array | null, owner: "alice" | "bob" | "pub", secret: boolean, label: string, byteType = secret ? "private key" : "public key"): string {
   if (!bytes) {
     return `<span class="hexchip hexchip--absent" data-owner="${owner}">— (omitted)</span>`;
   }
   const hex = bytesToHex(bytes);
   const kind = secret ? "private" : "public";
-  return `<button type="button" class="hexchip hexchip--${owner} hexchip--${kind}" data-full="${hex}" data-short="${shortHex(hex)}" aria-label="${label}: ${kind} key, ${hex.length / 2} bytes. Activate to reveal full hex." title="${hex}"><span class="hexchip-dot" aria-hidden="true"></span><span class="hexchip-hex">${shortHex(hex)}</span></button>`;
+  return `<button type="button" class="hexchip hexchip--${owner} hexchip--${kind}" data-full="${hex}" data-short="${shortHex(hex)}" aria-label="${label}: ${byteType}, ${hex.length / 2} bytes. Activate to reveal full hex." title="${hex}"><span class="hexchip-dot" aria-hidden="true"></span><span class="hexchip-hex">${shortHex(hex)}</span></button>`;
 }
 
 // ── Key/value rows ───────────────────────────────────────────────────────
@@ -495,7 +495,7 @@ function renderPanel3(data: ProcessedDemoData, view: DhView): string {
               <summary>What it defends against</summary>
               <p>${r.threat}</p>
             </details>
-            ${hexChip(r.dh, view, false, `DH${r.n} output`)}
+            ${hexChip(r.dh, view, false, `DH${r.n} output`, "shared DH output")}
           </article>`
           )
           .join("")}
@@ -576,7 +576,7 @@ function renderPanel4(data: ProcessedDemoData): string {
       ${renderPrimitiveChips()}
       ${renderTimeline(2)}
       <p>
-        X3DH forms <code class="inline-code">KM = F ‖ DH1 ‖ DH2 ‖ DH3${data.withOpk ? " ‖ DH4" : ""}</code>, then runs it through HKDF-SHA-256.
+        X3DH forms <code class="inline-code">KM = DH1 ‖ DH2 ‖ DH3${data.withOpk ? " ‖ DH4" : ""}</code>. HKDF-SHA-256 takes <code class="inline-code">F ‖ KM</code> as input.
         <strong>F</strong> is 32 bytes of 0xFF — the ${term("domain separator", "domain separator")}. The ${term("info string", "info string")}
         <code class="inline-code">"${X3DH_INFO_STRING}"</code> binds the output to this application.
       </p>
@@ -611,15 +611,15 @@ function renderPanel5(data: ProcessedDemoData): string {
       <h2>Panel 5: Handoff to Double Ratchet</h2>
       ${renderPrimitiveChips()}
       <p>
-        Alice's initial message carries EK_A pubkey, IK_A pubkey, the selected OPK id, and ciphertext.
+        This abbreviated teaching view shows Alice’s identity and ephemeral public keys, the one-time prekey identifier when used, and the illustrative AES-GCM values. Signal X3DH §3.3 also identifies the signed prekey used, which this view omits.
         Bob reconstructs SK from his side and decrypts when the offered bundle is his.
       </p>
       <div class="kv-grid">
         ${kvRow("Header: EK_A public", hexChip(data.initialMessage.ekAPub, "alice", false, "EK_A on wire"))}
         ${kvRow("Header: IK_A public", hexChip(data.initialMessage.ikAPub, "alice", false, "IK_A on wire"))}
-        ${kvRow("Header: OPK_B id", `<code>${data.withOpk ? data.initialMessage.opkId : "— (none)"}</code>`)}
-        ${kvRow("AES-GCM IV", hexChip(data.initialMessage.iv, "pub", false, "AES-GCM IV"))}
-        ${kvRow("First encrypted message", hexChip(data.initialMessage.ciphertext, "pub", false, "Ciphertext"))}
+        ${data.initialMessage.opkId === null ? "" : kvRow("Header: OPK_B id", `<code>${data.initialMessage.opkId}</code>`)}
+        ${kvRow("AES-GCM IV", hexChip(data.initialMessage.iv, "pub", false, "AES-GCM IV", "nonce"))}
+        ${kvRow("First encrypted message", hexChip(data.initialMessage.ciphertext, "pub", false, "Ciphertext", "authenticated ciphertext"))}
         ${kvRow("Bob decrypts", `<code class="verdict ${ok ? "verdict--ok" : "verdict--bad"}">${ok ? data.decryptedByBob : "✗ authentication failed — key mismatch"}</code>`)}
         ${data.scenario.substituteBundle ? kvRow("Attacker decrypts (unpinned path)", `<code class="verdict ${data.decryptedByAttacker !== null ? "verdict--bad" : "verdict--ok"}">${data.decryptedByAttacker ?? "✗ authentication failed"}</code>`) : ""}
       </div>
@@ -796,13 +796,24 @@ export async function renderDemo() {
     experimentsUnlocked: false
   };
 
-  // Rebuild the whole shell from freshly-computed, real crypto. Keeping this a
-  // full re-render keeps the visualization and the actual bytes in lock-step.
+  // Navigation keeps one transcript. New scenario or key objects start a new run.
+  let transcript: {
+    scenario: LabState["scenario"];
+    seed: LabState["seed"];
+    result: ReturnType<typeof buildDemoState>;
+  } | undefined;
   let renderGeneration = 0;
   let aborted = false;
-  const rerender = async (focus: "panel" | "experiments" | "none") => {
+  const rerender = async (focus: "panel" | "experiments" | "view" | "none") => {
     const generation = ++renderGeneration;
-    const data = await buildDemoState(state.scenario, state.seed);
+    if (transcript?.scenario !== state.scenario || transcript.seed !== state.seed) {
+      transcript = {
+        scenario: state.scenario,
+        seed: state.seed,
+        result: buildDemoState(state.scenario, state.seed)
+      };
+    }
+    const data = await transcript.result;
     // An older asynchronous valid run cannot repaint accepted outputs after
     // a newer signed-prekey rejection (or other scenario change).
     if (generation !== renderGeneration) return;
@@ -811,6 +822,8 @@ export async function renderDemo() {
     app.innerHTML = renderAppShell(data, state);
     if (focus === "panel") {
       document.querySelector<HTMLElement>("#panel-host")?.focus();
+    } else if (focus === "view") {
+      app.querySelector<HTMLElement>('.view-btn[aria-pressed="true"]')?.focus();
     } else if (focus === "experiments") {
       const exp = document.querySelector<HTMLElement>("#experiments");
       if (exp) {
@@ -849,7 +862,7 @@ export async function renderDemo() {
     const viewBtn = el.closest<HTMLButtonElement>(".view-btn");
     if (viewBtn) {
       state.dhView = (viewBtn.dataset.view as DhView) ?? "alice";
-      await rerender("none");
+      await rerender("view");
       return;
     }
     if (el.closest("#unlock-experiments")) {
