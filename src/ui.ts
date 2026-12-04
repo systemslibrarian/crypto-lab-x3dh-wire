@@ -53,11 +53,11 @@ const GLOSSARY: Record<string, string> = {
   "signed prekey":
     "A medium-term prekey (SPK) signed under the bundle's identity key. Alice must independently verify that identity key belongs to Bob; a valid signature alone does not prove it.",
   "ephemeral key":
-    "A single-use key (EK_A) Alice generates fresh for this one handshake and then throws away — the source of forward secrecy.",
+    "A single-use key (EK_A) Alice generates for this handshake. X3DH discards its private half after deriving the shared secret.",
   opk:
     "One-time prekey: a prekey Bob uploads in bulk and uses exactly once, giving each first message its own extra forward-secrecy term (DH4).",
   "forward secrecy":
-    "If a long-term key leaks later, past sessions stay safe — because each used an ephemeral/one-time key that no longer exists.",
+    "Forward secrecy protects past sessions against specified later key compromises. In X3DH, that protection depends on which prekeys were used and which private keys were deleted.",
   xeddsa:
     "Signal's scheme for making Ed25519-style signatures with an X25519 key, so ONE identity key can both do Diffie-Hellman and sign. X3DH requires it, and this demo implements it: SPK_B is signed with Bob's IK_B secret and verified against IK_B itself.",
   "associated data":
@@ -266,7 +266,7 @@ function renderPanel1(data: DemoData): string {
         this IK_B</em> chose this SPK_B — so a relay that swaps in its own prekey is caught. It does <em>not</em> prove
         that IK_B is Bob's. No field inside a bundle can prove that: an attacker who replaces the entire bundle produces
         one that is internally consistent and verifies. Real deployments close that gap out of band, by having users
-        compare identity-key fingerprints (Signal's safety numbers).
+        compare identity-key fingerprints over an authenticated channel. Signal provides safety numbers for this purpose.
       </p>
       <p class="small-note small-note--caution">
         <strong>Trusted-reference teaching view:</strong> the lab knows Bob's real identity key independently and compares
@@ -469,8 +469,8 @@ function renderPanel3(data: ProcessedDemoData, view: DhView): string {
   const rows: { n: 1 | 2 | 3 | 4; formA: string; formB: string; why: string; threat: string; dh: Uint8Array | null }[] = [
     { n: 1, formA: "DH(IK_A, SPK_B)", formB: "DH(SPK_B, IK_A)", why: "authentication depends on the offered identity key", threat: "Alice's long-term identity IK_A contributes to DH1 with the offered signed prekey. The SPK signature binds that prekey to the offered IK_B, but Alice only knows IK_B belongs to Bob after an authenticated comparison. A self-consistent attacker bundle passes signature verification and redirects the exchange to its owner.", dh: data.aliceDh.dh1 },
     { n: 2, formA: "DH(EK_A, IK_B)", formB: "DH(IK_B, EK_A)", why: "binds Alice's ephemeral to the offered identity key", threat: "Alice's fresh ephemeral is mixed with the identity key in the offered bundle. It belongs to Bob only if that key was independently authenticated. Under whole-bundle substitution the attacker holds its private half and Bob does not.", dh: data.aliceDh.dh2 },
-    { n: 3, formA: "DH(EK_A, SPK_B)", formB: "DH(SPK_B, EK_A)", why: "fresh ephemeral contribution toward forward secrecy", threat: "Alice's single-use ephemeral against Bob's rotated signed prekey. Because EK_A is discarded after the handshake, a later theft of long-term keys cannot recompute this term.", dh: data.aliceDh.dh3 },
-    { n: 4, formA: "DH(EK_A, OPK_B)", formB: "DH(OPK_B, EK_A)", why: "one-time prekey component adding one-time forward secrecy", threat: "Alice's ephemeral against a prekey Bob deletes after one use. Once consumed, neither side can regenerate it, giving even the first message its own forward secrecy.", dh: data.aliceDh.dh4 }
+    { n: 3, formA: "DH(EK_A, SPK_B)", formB: "DH(SPK_B, EK_A)", why: "fresh ephemeral contribution toward forward secrecy", threat: "DH3 combines Alice's single-use ephemeral key with Bob's signed prekey. Without a one-time prekey, forward secrecy against compromise of Bob’s identity key and the signed prekey used depends on deleting that signed prekey’s private half.", dh: data.aliceDh.dh3 },
+    { n: 4, formA: "DH(EK_A, OPK_B)", formB: "DH(OPK_B, EK_A)", why: "one-time prekey component adding one-time forward secrecy", threat: "DH4 uses Bob’s one-time prekey. After successful decryption Bob deletes its private half. This protects the earlier shared secret against later compromise of Bob’s identity and signed-prekey secrets under the assumptions of X3DH §4.6.", dh: data.aliceDh.dh4 }
   ];
   const visible = data.withOpk ? rows : rows.slice(0, 3);
   return `
@@ -628,9 +628,9 @@ function renderPanel5(data: ProcessedDemoData): string {
         ${term("AD", "associated data")} <code class="inline-code">= Encode(IK_A) ‖ Encode(IK_B)</code> and passes it to the
         AEAD as associated data (<a href="https://signal.org/docs/specifications/x3dh/#sending-the-initial-message" target="_blank" rel="noreferrer">X3DH §3.3</a>).
         This demo calls AES-GCM with <em>no</em> AD field at all, so the ciphertext here is authenticated under the derived
-        key but is not cryptographically bound to the two identity keys. Omitting AD is a real weakening, not a
-        simplification of notation: it drops the spec's defence against an attacker replaying or re-contextualising a
-        message under a different pair of identities.
+        key, without the spec’s explicit AEAD binding to the two encoded identity keys.
+        <a href="https://signal.org/docs/specifications/x3dh/#protocol-replay" target="_blank" rel="noreferrer">Replay is a separate issue</a>:
+        X3DH can accept a replay under the same identities when no one-time prekey was used, even with AD.
       </p>
       <p class="bridge-text">This SK becomes the root key for the Double Ratchet — see <a href="https://github.com/systemslibrarian/crypto-lab-ratchet-wire" target="_blank" rel="noreferrer">crypto-lab-ratchet-wire</a>.</p>
     </section>

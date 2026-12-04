@@ -1,3 +1,4 @@
+import { hkdfSync } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -34,4 +35,36 @@ test('student review: a stable transcript, byte labels and keyboard viewpoint', 
   await expect(page.getByRole('group', { name: 'Header: OPK_B id' })).toHaveCount(0);
   await expect(page.locator('#panel-host')).toContainText('Hi Bob');
   await expect(nonce).not.toHaveAttribute('data-full', firstNonce!);
+});
+
+test('X3DH key schedule and prekey limits agree with the honest transcript', async ({ page }) => {
+  await page.goto('./');
+
+  async function expectSchedule(terms: number) {
+    await page.locator('[data-step="2"]').click();
+    const panel = page.locator('#panel-host');
+    const outputs = panel.getByRole('button', { name: /^DH[1-4] output: shared DH output/ });
+    await expect(outputs).toHaveCount(terms);
+    const dh = await outputs.evaluateAll(buttons => buttons.map(button => button.getAttribute('data-full')!));
+    const input = Buffer.concat([Buffer.alloc(32, 0xff), ...dh.map(hex => Buffer.from(hex, 'hex'))]);
+    expect(input.length).toBe(32 * (terms + 1));
+    const expected = Buffer.from(hkdfSync('sha256', input, Buffer.alloc(32), 'WhisperText', 32)).toString('hex');
+
+    const signedPrekey = panel.locator('.dh-item--3');
+    await signedPrekey.locator('summary').click();
+    await expect(signedPrekey).toContainText('depends on deleting that signed prekey');
+
+    await page.locator('[data-step="3"]').click();
+    await expect(panel.getByRole('region', { name: 'Alice derived shared secret' })).toHaveText(expected);
+    await expect(panel.getByRole('region', { name: 'Bob derived shared secret' })).toHaveText(expected);
+    await page.locator('[data-step="4"]').click();
+    await expect(panel).toContainText('Hi Bob');
+    await expect(panel).toContainText('even with AD');
+  }
+
+  await expectSchedule(4);
+  await page.locator('#unlock-experiments').click();
+  await page.locator('[data-scenario="dropOpk"]').click();
+  await expectSchedule(3);
+  await expect(page.getByRole('group', { name: 'Header: OPK_B id' })).toHaveCount(0);
 });

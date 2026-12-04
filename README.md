@@ -12,7 +12,7 @@ This browser lab teaches the Extended Triple Diffie-Hellman (X3DH) handshake. It
 
 With X25519, each Diffie–Hellman output occupies 32 bytes. Without a one-time prekey, DH1 through DH3 contribute 96 bytes. With the one-time prekey, DH4 brings that total to 128 bytes. The implementation prepends 32 bytes of `ff` before HKDF, giving 128 or 160 input bytes respectively. Both cases yield a 32-byte shared secret.
 
-For the initial encrypted message, X3DH includes the encoded identities of Alice and Bob as associated data. This lab’s AES-GCM helper supplies the IV and message without that associated data. The displayed round trip therefore demonstrates the lab’s message format. [Signal X3DH §§2.2 and 3.3](https://signal.org/docs/specifications/x3dh/).
+For the initial encrypted message, X3DH includes the encoded identities of Alice and Bob as associated data. This lab’s AES-GCM helper supplies the IV and message without that associated data. The displayed round trip therefore demonstrates the lab’s message format. A one-time prekey also matters beyond the size of the key schedule. Bob deletes it after successfully processing the initial message. Without a one-time prekey, an initial message can be replayed under the same identities even with associated data, and forward secrecy against later compromise of Bob’s identity and signed-prekey secrets depends on deleting the signed prekey used. [Signal X3DH §§2.2, 3.3–3.4, 4.2 and 4.6](https://signal.org/docs/specifications/x3dh/).
 
 ## When to Use It
 
