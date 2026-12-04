@@ -74,44 +74,15 @@ jobs:
 
       - run: npm ci
       - run: npm run typecheck
-      - name: Confirm this reviewed source and release
-        id: lesson-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'bac40d703e68f7f835e12f0b73971a066af984a5' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '6ef7709a815e961713300840770f5e7083350b92957144a3258debbffb3d50a0'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Run the standard test suite
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test
-      - name: Check the honest handshakes and HKDF vectors
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/x3dh.test.ts src/kdf.test.ts -t 'RFC 5869|Alice and Bob derive the same|round-trips plaintext|omits DH4|yields matching secrets'
       - run: npm run build
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Check browser behavior, accessibility, and production bytes
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npm run test:a11y -- e2e/student-review.spec.ts e2e/research-review.spec.ts --workers=2 --retries=0
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          7a55416139394a0403dd31cf15239b8b9bdce740d59f6cf0a9cbde4c68f7c7c8  dist/assets/index-B5YwBHiT.js
-          bb3e1850a181fdbe917091f478593553a928c538624f52a2e72c329e9da335e6  dist/assets/index-dPkGjZYE.css
-          4654f64e64e7378cdc768ea57ad2ece03502e837c65fbbd9e8b0199a0b415b92  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - uses: actions/upload-pages-artifact@v5
         with:
