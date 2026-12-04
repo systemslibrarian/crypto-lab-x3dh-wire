@@ -2,6 +2,22 @@ import { hkdfSync } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the final panel explains a skipped walkthrough and the two ratchet starting states', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('#unlock-experiments')).toBeDisabled();
+  await page.getByRole('button', { name: /^Panel 5:/ }).click();
+  await expect(page.locator('#unlock-experiments')).toBeEnabled();
+
+  const gate = page.locator('.exp-gate');
+  await expect(gate).toContainText("If you jumped here, the earlier panels show how");
+  await expect(gate).not.toContainText("You've watched");
+
+  const handoff = page.locator('.bridge-text');
+  await expect(handoff).toContainText('Bob starts with SK as his root key.');
+  await expect(handoff).toContainText('Alice mixes SK with a fresh Diffie–Hellman result');
+  await expect(handoff).toContainText('This panel ends before the ratchet runs.');
+});
+
 test('student review: a stable transcript, byte labels and keyboard viewpoint', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('./');

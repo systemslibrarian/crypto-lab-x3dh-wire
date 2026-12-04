@@ -632,7 +632,10 @@ function renderPanel5(data: ProcessedDemoData): string {
         <a href="https://signal.org/docs/specifications/x3dh/#protocol-replay" target="_blank" rel="noreferrer">Replay is a separate issue</a>:
         X3DH can accept a replay under the same identities when no one-time prekey was used, even with AD.
       </p>
-      <p class="bridge-text">This SK becomes the root key for the Double Ratchet — see <a href="https://github.com/systemslibrarian/crypto-lab-ratchet-wire" target="_blank" rel="noreferrer">crypto-lab-ratchet-wire</a>.</p>
+      <p class="bridge-text">
+        ${ok ? "A successful X3DH shared secret can initialize a Double Ratchet. Bob starts with SK as his root key. Alice mixes SK with a fresh Diffie–Hellman result to derive her initial root and sending chain keys." : "Bob could not authenticate this first message, so this run has no successful handoff."}
+        This panel ends before the ratchet runs. See <a href="https://signal.org/docs/specifications/doubleratchet/#initialization" target="_blank" rel="noreferrer">Double Ratchet §3.3</a> and <a href="https://github.com/systemslibrarian/crypto-lab-ratchet-wire" target="_blank" rel="noreferrer">Ratchet Wire</a>.
+      </p>
     </section>
   `;
 }
@@ -651,10 +654,7 @@ type LabState = {
   seed: { bob: BobState; alice: AliceState; attacker: BobState };
   panelIndex: number;
   dhView: DhView;
-  // Progressive disclosure: the tamper/status experiments stay hidden until the
-  // learner has walked the handshake through to the final panel at least once.
-  // You must understand what the handshake builds before you are handed tools to
-  // break it — so "build first, then break" is enforced, not merely suggested.
+  // The final panel offers the option to reveal the experiment controls.
   experimentsUnlocked: boolean;
 };
 
@@ -702,9 +702,7 @@ function renderStaticSections(): string {
   `;
 }
 
-// Shown at the end of the walkthrough (or once unlocked): the invitation that
-// turns on the tamper experiments. Gating the break-it tools behind this prompt
-// is the progressive-disclosure fix — you build the handshake before you break it.
+// Opening the final panel enables the invitation to reveal the experiments.
 function renderExperimentGate(state: LabState, atLastPanel: boolean): string {
   if (state.experimentsUnlocked) return "";
   const ready = atLastPanel;
@@ -713,8 +711,8 @@ function renderExperimentGate(state: LabState, atLastPanel: boolean): string {
       <h2 id="exp-gate-heading">${ready ? "Now try breaking it" : "Break-it experiments — locked"}</h2>
       <p class="exp-gate-lead">${
         ready
-          ? "You've watched the handshake build a shared secret end to end. Unlock the live controls to tamper with a signature, replace a bundle, or corrupt a key, and watch the real crypto react."
-          : "Walk the five panels first. The tamper controls unlock once you reach the final panel, so you break the handshake only after you've seen what it builds."
+          ? "You're at the final panel. If you jumped here, the earlier panels show how Alice and Bob computed the shared secret. You can now unlock the experiments."
+          : "The earlier panels show how Alice and Bob build a shared secret. Open the final panel to make the experiments available."
       }</p>
       <button type="button" id="unlock-experiments" class="exp-gate-btn" ${ready ? "" : "disabled"} aria-label="Unlock the break-it experiments">
         ${ready ? "↯ Unlock break-it experiments" : "Reach Panel 5 to unlock"}
