@@ -470,7 +470,7 @@ function renderPanel3(data: ProcessedDemoData, view: DhView): string {
     { n: 1, formA: "DH(IK_A, SPK_B)", formB: "DH(SPK_B, IK_A)", why: "authentication depends on the offered identity key", threat: "Alice's long-term identity IK_A contributes to DH1 with the offered signed prekey. The SPK signature binds that prekey to the offered IK_B, but Alice only knows IK_B belongs to Bob after an authenticated comparison. A self-consistent attacker bundle passes signature verification and redirects the exchange to its owner.", dh: data.aliceDh.dh1 },
     { n: 2, formA: "DH(EK_A, IK_B)", formB: "DH(IK_B, EK_A)", why: "binds Alice's ephemeral to the offered identity key", threat: "Alice's fresh ephemeral is mixed with the identity key in the offered bundle. It belongs to Bob only if that key was independently authenticated. Under whole-bundle substitution the attacker holds its private half and Bob does not.", dh: data.aliceDh.dh2 },
     { n: 3, formA: "DH(EK_A, SPK_B)", formB: "DH(SPK_B, EK_A)", why: "fresh ephemeral contribution toward forward secrecy", threat: "DH3 combines Alice's single-use ephemeral key with Bob's signed prekey. Without a one-time prekey, forward secrecy against compromise of Bob’s identity key and the signed prekey used depends on deleting that signed prekey’s private half.", dh: data.aliceDh.dh3 },
-    { n: 4, formA: "DH(EK_A, OPK_B)", formB: "DH(OPK_B, EK_A)", why: "one-time prekey component adding one-time forward secrecy", threat: "DH4 uses Bob’s one-time prekey. After successful decryption Bob deletes its private half. This protects the earlier shared secret against later compromise of Bob’s identity and signed-prekey secrets under the assumptions of X3DH §4.6.", dh: data.aliceDh.dh4 }
+    { n: 4, formA: "DH(EK_A, OPK_B)", formB: "DH(OPK_B, EK_A)", why: "one-time prekey component adding one-time forward secrecy", threat: "DH4 uses Bob’s one-time prekey. In the protocol, Bob deletes its private half after successful decryption. Under X3DH §4.6, deletion protects the earlier shared secret if Bob’s identity and signed-prekey secrets are compromised later.", dh: data.aliceDh.dh4 }
   ];
   const visible = data.withOpk ? rows : rows.slice(0, 3);
   return `
@@ -632,6 +632,14 @@ function renderPanel5(data: ProcessedDemoData): string {
         key, without the spec’s explicit AEAD binding to the two encoded identity keys.
         <a href="https://signal.org/docs/specifications/x3dh/#protocol-replay" target="_blank" rel="noreferrer">Replay is a separate issue</a>:
         X3DH can accept a replay under the same identities when no one-time prekey was used, even with AD.
+      </p>
+      <p class="small-note" id="prekey-lifecycle">
+        <strong>Prekey lifecycle:</strong> This browser shows one initial message. It does not maintain a prekey inventory,
+        delete a used key, or test replay handling. In X3DH, Bob deletes a used one-time prekey's private key
+        after successful decryption. Without a one-time prekey, the initial secret remains exposed
+        if Bob’s identity key and the signed prekey used for that session are both later compromised.
+        Rotating signed prekeys reduces that exposure once Bob deletes the old private key.
+        See <a href="https://signal.org/docs/specifications/x3dh/#key-compromise">X3DH §4.6</a>.
       </p>
       <p class="bridge-text">
         ${ok ? "A successful X3DH shared secret can initialize a Double Ratchet. Bob starts with SK as his root key. Alice mixes SK with a fresh Diffie–Hellman result to derive her initial root and sending chain keys." : "Bob could not authenticate this first message, so this run has no successful handoff."}

@@ -85,6 +85,12 @@ test('X3DH key schedule and prekey limits agree with the honest transcript', asy
     await page.locator('[data-step="4"]').click();
     await expect(panel).toContainText('Hi Bob');
     await expect(panel).toContainText('even with AD');
+    const lifecycle = panel.locator('#prekey-lifecycle');
+    await expect(lifecycle).toContainText('does not maintain a prekey inventory');
+    await expect(lifecycle).toContainText('once Bob deletes the old private key');
+    await expect(lifecycle.getByRole('link', { name: 'X3DH §4.6' })).toHaveAttribute(
+      'href', 'https://signal.org/docs/specifications/x3dh/#key-compromise',
+    );
   }
 
   await expectSchedule(4);
