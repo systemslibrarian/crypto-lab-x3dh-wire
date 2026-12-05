@@ -810,23 +810,44 @@ export async function renderDemo() {
   } | undefined;
   let renderGeneration = 0;
   let aborted = false;
-  const rerender = async (focus: "panel" | "experiments" | "view" | "none") => {
+  const showTranscriptStatus = (message: string) => {
+    const panel = app.querySelector<HTMLElement>("#panel-host");
+    if (panel) {
+      panel.textContent = message;
+    } else {
+      app.textContent = message;
+    }
+  };
+  const rerender = async (focus: "panel" | "experiments" | "view" | "none" | { control: string }) => {
     const generation = ++renderGeneration;
     if (transcript?.scenario !== state.scenario || transcript.seed !== state.seed) {
+      app.querySelector(".holds")?.remove();
+      app.querySelector(".status-strip")?.replaceChildren();
+      showTranscriptStatus("Preparing the new transcript…");
       transcript = {
         scenario: state.scenario,
         seed: state.seed,
         result: buildDemoState(state.scenario, state.seed)
       };
     }
-    const data = await transcript.result;
+    let data: DemoData;
+    try {
+      data = await transcript.result;
+    } catch {
+      if (generation !== renderGeneration) return;
+      transcript = undefined;
+      showTranscriptStatus("The transcript could not be prepared. Regenerate the keys or reload to try again.");
+      return;
+    }
     // An older asynchronous valid run cannot repaint accepted outputs after
     // a newer signed-prekey rejection (or other scenario change).
     if (generation !== renderGeneration) return;
     aborted = data.status === "aborted";
     if (aborted) state.panelIndex = 0;
     app.innerHTML = renderAppShell(data, state);
-    if (focus === "panel") {
+    if (typeof focus === "object") {
+      (app.querySelector<HTMLElement>(focus.control) ?? app.querySelector<HTMLElement>("#panel-host"))?.focus();
+    } else if (focus === "panel") {
       document.querySelector<HTMLElement>("#panel-host")?.focus();
     } else if (focus === "view") {
       app.querySelector<HTMLElement>('.view-btn[aria-pressed="true"]')?.focus();
@@ -878,9 +899,10 @@ export async function renderDemo() {
     }
     // Both the "who holds what" regenerate and the commutativity "new keys"
     // button reseed the same live crypto so every value on the page recomputes.
-    if (el.closest("#lab-regenerate") || el.closest("#commute-regenerate")) {
+    const regenerate = el.closest<HTMLButtonElement>("#lab-regenerate, #commute-regenerate");
+    if (regenerate) {
       state.seed = { bob: createBobState(), alice: createAliceState(), attacker: createBobState() };
-      await rerender("none");
+      await rerender({ control: `#${regenerate.id}` });
       return;
     }
     const labToggle = el.closest<HTMLButtonElement>(".lab-toggle");
@@ -895,7 +917,7 @@ export async function renderDemo() {
       } else if (next && (key === "tamperSpkSignature" || key === "substituteSpk")) {
         state.scenario.substituteBundle = false;
       }
-      await rerender("none");
+      await rerender({ control: `[data-scenario="${key}"]` });
       return;
     }
   });
