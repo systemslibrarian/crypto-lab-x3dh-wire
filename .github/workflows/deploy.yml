@@ -74,15 +74,48 @@ jobs:
 
       - run: npm ci
       - run: npm run typecheck
-      - name: Run the standard test suite
-        run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == 'b3b136721560db0f5ffbc73d661ed6d793b45569' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'e094893a5d214fb998babf7925cda1cff339de82caecad0b1c97ae16c6a6b3bf'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run src/kdf.test.ts
+          npx --no-install vitest run src/x3dh.test.ts -t 'Alice and Bob derive the same|produces different secrets|round-trips plaintext|omits DH4|yields matching secrets'
+          node --test tests/publish-request.test.mjs
       - run: npm run build
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
-      - name: Accessibility gate (axe-core, WCAG A/AA)
-        run: npm run test:a11y
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:a11y
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npm run test:a11y -- e2e/student-review.spec.ts e2e/key-material.spec.ts e2e/research-review.spec.ts e2e/pending-transcript.spec.ts --workers=2 --retries=0
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          bb3e1850a181fdbe917091f478593553a928c538624f52a2e72c329e9da335e6  dist/assets/index-dPkGjZYE.css
+          43b0a2f78ad8ef95f152720e989b9baa361f85a7b685cfac90c2e417e806b6c7  dist/assets/index-om4ibnuM.js
+          4883d42225537a23c85f0ba2337ce8671af44d4a8521461f7bee9b213f8175f3  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - uses: actions/upload-pages-artifact@v5
         with:

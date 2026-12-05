@@ -27,7 +27,10 @@ test('student review: a stable transcript, byte labels and keyboard viewpoint', 
   await page.keyboard.press('Enter');
   await expect(bob).toBeFocused();
   await expect(bob).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: /^DH1 output: shared DH output, 32 bytes/ })).toBeVisible();
+  await expect(page.locator('#panel-host')).toContainText('byte chips in the term list show Alice’s measurements in both views');
+  await expect(page.locator('#panel-host')).toContainText('X25519 returns its encoded u-coordinate.');
+  await expect(page.getByRole('heading', { name: 'DH1 = DH(SPK_B, IK_A)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Alice’s DH1 output: shared DH output, 32 bytes/ })).toBeVisible();
 
   await page.locator('[data-step="4"]').click();
   const nonce = page.getByRole('button', { name: /^AES-GCM IV: nonce/ });
@@ -51,6 +54,12 @@ test('student review: a stable transcript, byte labels and keyboard viewpoint', 
   await expect(page.getByRole('group', { name: 'Header: OPK_B id' })).toHaveCount(0);
   await expect(page.locator('#panel-host')).toContainText('Hi Bob');
   await expect(nonce).not.toHaveAttribute('data-full', firstNonce!);
+  const optionalPrekey = page.getByRole('status', { name: 'Live handshake status' })
+    .getByText('No one-time prekey (DH4 omitted)', { exact: true });
+  await expect(optionalPrekey).toBeVisible();
+  await expect(optionalPrekey).not.toHaveClass(/\bbad\b/);
+  await page.getByRole('button', { name: 'Panel 3: Diffie–Hellman Operations' }).click();
+  await expect(page.getByRole('heading', { name: 'Panel 3: Three DH Operations' })).toBeVisible();
 });
 
 test('X3DH key schedule and prekey limits agree with the honest transcript', async ({ page }) => {
@@ -59,7 +68,7 @@ test('X3DH key schedule and prekey limits agree with the honest transcript', asy
   async function expectSchedule(terms: number) {
     await page.locator('[data-step="2"]').click();
     const panel = page.locator('#panel-host');
-    const outputs = panel.getByRole('button', { name: /^DH[1-4] output: shared DH output/ });
+    const outputs = panel.getByRole('button', { name: /^Alice’s DH[1-4] output: shared DH output/ });
     await expect(outputs).toHaveCount(terms);
     const dh = await outputs.evaluateAll(buttons => buttons.map(button => button.getAttribute('data-full')!));
     const input = Buffer.concat([Buffer.alloc(32, 0xff), ...dh.map(hex => Buffer.from(hex, 'hex'))]);

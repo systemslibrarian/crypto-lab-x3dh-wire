@@ -224,7 +224,7 @@ function renderStatus(data: DemoData): string {
     <div class="status-strip" role="status" aria-live="polite" aria-label="Live handshake status">
       ${pill(sig, "Signature valid", "Signature INVALID")}
       ${pill(data.identityMatchesPin, "Trusted Bob key matches", "Trusted Bob key MISMATCH")}
-      ${pill(data.withOpk, "OPK present (DH4)", "OPK dropped (no DH4)")}
+      <span class="status-pill note">${data.withOpk ? "One-time prekey used (DH4)" : "No one-time prekey (DH4 omitted)"}</span>
       ${pill(match, "Alice SK = Bob SK", "SK MISMATCH")}
       ${pill(decrypted, "Bob decrypted", "Decrypt FAILED")}
       ${data.scenario.substituteBundle ? pill(data.decryptedByAttacker === null, "Attacker could not decrypt", "Attacker decrypted") : ""}
@@ -433,9 +433,9 @@ function renderCommutativity(data: ProcessedDemoData): string {
       <p class="commute-lead">
         Take one pair — <b>DH2</b>. With matching peer keys, Alice and Bob feed
         <em>opposite</em> inputs into X25519 and get the same 32 bytes. If Alice
-        accepted another identity key, that premise is false. The arithmetic is:
-        <code class="inline-code">DH(a, B) = DH(b, A)</code> because both equal
-        <code class="inline-code">g<sup>ab</sup> = g<sup>ba</sup></code>.
+        accepted another identity key, that premise is false. In elliptic-curve notation,
+        both sides obtain the same point because <code class="inline-code">[a]([b]P) = [b]([a]P)</code>.
+        X25519 returns its encoded <i>u</i>-coordinate.
       </p>
       <div class="commute-grid">
         <div class="commute-side commute-side--alice">
@@ -478,6 +478,7 @@ function renderPanel3(data: ProcessedDemoData, view: DhView): string {
       <h2>Panel 3: ${data.withOpk ? "Four" : "Three"} DH Operations</h2>
       ${renderPrimitiveChips()}
       <p>${data.withOpk ? "Four" : "Three"} X25519 Diffie-Hellman terms are computed from the two sides' keys. Each line below runs from the real private key one side holds to the offered public key. Toggle the viewpoint to compare Bob's actual private keys with Alice's offered bundle. ${data.scenario.substituteBundle ? "The lines no longer mirror one key pair: the attacker owns the offered keys." : "With the honest bundle, the same pair meets on both sides."}</p>
+      <p>The formulas follow the selected viewpoint. The byte chips in the term list show Alice’s measurements in both views. The DH2 comparison labels each side’s measurement separately.</p>
       <div class="view-toggle" role="group" aria-label="Diagram viewpoint">
         <button type="button" class="view-btn ${view === "alice" ? "active" : ""}" data-view="alice" aria-pressed="${view === "alice"}">Alice's view</button>
         <button type="button" class="view-btn ${view === "bob" ? "active" : ""}" data-view="bob" aria-pressed="${view === "bob"}">Bob's view</button>
@@ -495,7 +496,7 @@ function renderPanel3(data: ProcessedDemoData, view: DhView): string {
               <summary>What it defends against</summary>
               <p>${r.threat}</p>
             </details>
-            ${hexChip(r.dh, view, false, `DH${r.n} output`, "shared DH output")}
+            ${hexChip(r.dh, "alice", false, `Alice’s DH${r.n} output`, "shared DH output")}
           </article>`
           )
           .join("")}
@@ -643,7 +644,7 @@ function renderPanel5(data: ProcessedDemoData): string {
 const PANEL_LABELS = [
   "Key Registry",
   "Alice Initiates",
-  "Four DH Operations",
+  "Diffie–Hellman Operations",
   "KDF + Shared Secret",
   "Handoff to Double Ratchet"
 ];

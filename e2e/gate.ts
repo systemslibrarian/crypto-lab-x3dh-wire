@@ -752,7 +752,7 @@ async function setToggle(page: Page, key: string, on: boolean): Promise<void> {
 }
 
 /** The status pill carrying `text` is visible — the live consequence strip. */
-async function expectPill(page: Page, text: string, tone: 'ok' | 'bad'): Promise<void> {
+async function expectPill(page: Page, text: string, tone: 'ok' | 'bad' | 'note'): Promise<void> {
   await expect(page.locator(`.status-pill.${tone}`, { hasText: text })).toBeVisible();
 }
 
@@ -925,9 +925,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await setToggle(page, 'substituteBundle', false);
   await gotoPanel(page, 0, /Panel 1/);
 
-  // ── Red path 3: one-time prekey dropped — SK still forms ────────────────
+  // ── Optional prekey omitted — SK still forms ────────────────
   await setToggle(page, 'dropOpk', true);
-  await expectPill(page, 'OPK dropped (no DH4)', 'bad');
+  await expectPill(page, 'No one-time prekey (DH4 omitted)', 'note');
   await expectPill(page, 'Alice SK = Bob SK', 'ok');
   await gotoPanel(page, 2, /Panel 3/);
   await expect(page.locator('.cross-line')).toHaveCount(3);

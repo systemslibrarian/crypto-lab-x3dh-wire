@@ -37,7 +37,7 @@ test('a new X3DH transcript retires the earlier decrypted-message evidence immed
     button.remove();
   });
 
-  await expect(strip).toContainText('OPK dropped (no DH4)');
+  await expect(strip).toContainText('No one-time prekey (DH4 omitted)');
   await expect(strip).toContainText('Bob decrypted');
   await expect(panel.getByRole('group', { name: 'Header: OPK_B id' })).toHaveCount(0);
   await expect(toggle).toBeFocused();
