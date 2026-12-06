@@ -80,6 +80,8 @@ test('X3DH key schedule and prekey limits agree with the honest transcript', asy
     await expect(signedPrekey).toContainText('depends on deleting that signed prekey');
 
     await page.locator('[data-step="3"]').click();
+    await expect(panel).toContainText('the salt is 32 zero bytes');
+    await expect(panel).toContainText('the lab selects the application info string');
     await expect(panel.getByRole('region', { name: 'Alice derived shared secret' })).toHaveText(expected);
     await expect(panel.getByRole('region', { name: 'Bob derived shared secret' })).toHaveText(expected);
     await page.locator('[data-step="4"]').click();

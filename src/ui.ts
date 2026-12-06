@@ -65,7 +65,7 @@ const GLOSSARY: Record<string, string> = {
   "domain separator":
     "The 32 bytes of 0xFF prepended before the DH outputs (57 bytes for X448). The X3DH spec gives its purpose plainly: cryptographic domain separation with XEdDSA, so this KDF input can never be confused with material XEdDSA signs.",
   "info string":
-    "The ASCII label 'WhisperText' fed into HKDF. It binds this derived key to the X3DH application so the same DH bytes used elsewhere would produce a different key."
+    "X3DH asks each application to choose an ASCII info string. This lab uses 'WhisperText'. HKDF incorporates the string into key derivation so applications can separate their contexts."
 };
 
 // The suffix keeps every tooltip id unique across the DOCUMENT, not just
@@ -546,7 +546,7 @@ function renderConvergence(legs: Leg[], skHex: string): string {
         <span class="km-out-arrow" aria-hidden="true">→</span>
         <span class="km-sk"><span class="km-sk-label">SK</span><code class="km-sk-hex">${skShort}</code><span class="km-sk-bytes">32 B</span></span>
       </div>
-      <p class="small-note converge2-note">The 32-byte shared secret is the output of HKDF-SHA-256 using the specified salt and application info.</p>
+      <p class="small-note converge2-note">The 32-byte shared secret is the output of HKDF-SHA-256. Here the salt is 32 zero bytes, as specified for SHA-256 in X3DH, and the lab selects the application info string.</p>
     </div>
   `;
 }
@@ -623,7 +623,7 @@ function renderPanel5(data: ProcessedDemoData): string {
         ${data.initialMessage.opkId === null ? "" : kvRow("Header: OPK_B id", `<code>${data.initialMessage.opkId}</code>`)}
         ${kvRow("AES-GCM IV", hexChip(data.initialMessage.iv, "pub", false, "AES-GCM IV", "nonce"))}
         ${kvRow("First encrypted message", hexChip(data.initialMessage.ciphertext, "pub", false, "Ciphertext", "authenticated ciphertext"))}
-        ${kvRow("Bob decrypts", `<code class="verdict ${ok ? "verdict--ok" : "verdict--bad"}">${ok ? data.decryptedByBob : "✗ authentication failed — key mismatch"}</code>`)}
+        ${kvRow("Bob decrypts", `<code class="verdict ${ok ? "verdict--ok" : "verdict--bad"}">${ok ? data.decryptedByBob : "✗ authenticated decryption failed"}</code>`)}
         ${data.scenario.substituteBundle ? kvRow("Attacker decrypts (unpinned path)", `<code class="verdict ${data.decryptedByAttacker !== null ? "verdict--bad" : "verdict--ok"}">${data.decryptedByAttacker ?? "✗ authentication failed"}</code>`) : ""}
       </div>
       <p class="small-note small-note--caution">
