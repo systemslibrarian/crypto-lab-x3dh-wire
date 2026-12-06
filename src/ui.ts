@@ -247,19 +247,21 @@ function renderPanel1(data: DemoData): string {
         ${kvRow("IK_B public (X25519)", hexChip(data.bundle.ikBPub, "pub", false, "IK_B public"))}
         ${kvRow("SPK_B public (X25519)", hexChip(data.bundle.spkBPub, "pub", false, "SPK_B public"))}
         ${kvRow("OPK_B public (X25519)", data.withOpk ? hexChip(data.bundle.opkBPub, "pub", false, "OPK_B public") : hexChip(null, "pub", false, "OPK_B"))}
-        ${kvRow("SPK signature — Sig(IK_B, SPK_B)", hexChip(data.bundle.spkSignature, "bob", false, "SPK signature"))}
+        ${kvRow("SPK signature — Sig(IK_B, SPK_B)", hexChip(data.bundle.spkSignature, "bob", false, "SPK signature", "XEdDSA signature"))}
         ${kvRow("Verified against", `<code class="inline-code">IK_B public — no separate signing key</code>`)}
         ${kvRow("Signature verification", `<code class="verdict ${data.signatureOk ? "verdict--ok" : "verdict--bad"}">${data.signatureOk ? "valid" : data.spkSubstituted ? "INVALID — SPK_B is not signed by this IK_B" : "INVALID — tampered"}</code>`)}
         ${kvRow("Trusted Bob fingerprint (SHA-256 of IK_B)", `<code class="inline-code">${bytesToHex(data.pinnedFingerprint)}</code>`)}
         ${kvRow("Offered bundle fingerprint", `<code class="inline-code">${bytesToHex(data.offeredFingerprint)}</code>`)}
         ${kvRow("Compare with trusted pin", `<code class="verdict ${data.identityMatchesPin ? "verdict--ok" : "verdict--bad"}">${data.identityMatchesPin ? "match" : "MISMATCH — abort if pin is enforced"}</code>`)}
       </div>
-      <p class="small-note">
-        SPK_B is signed with the offered bundle's <em>identity</em> secret using ${term("XEdDSA", "xeddsa")}, exactly as
-        <a href="https://signal.org/docs/specifications/x3dh/#publishing-keys" target="_blank" rel="noreferrer">X3DH §3.2</a> specifies
-        (<code class="inline-code">Sig(IK_B, Encode(SPK_B))</code>). XEdDSA lets one X25519 key both do Diffie-Hellman
-        and sign, so the verifier re-derives the signing public key from <code class="inline-code">IK_B</code> by the
-        birational map <code class="inline-code">y = (u − 1)/(u + 1)</code> — the bundle publishes no separate signing key.
+      <p class="small-note" id="signed-prekey-encoding">
+        <a href="https://signal.org/docs/specifications/x3dh/#publishing-keys" target="_blank" rel="noreferrer">X3DH §3.2</a>
+        signs <code class="inline-code">Encode(SPK_B)</code> with the bundle’s identity key. This browser signs the
+        32 raw X25519 public-key bytes shown above. The
+        <a href="https://signal.org/docs/specifications/x3dh/#x3dh-parameters">encoding recommended in §2.1</a>
+        puts a curve-identifying byte before those bytes. The verifier must use the same encoding as the signer.
+        XEdDSA derives the signing public key from <code class="inline-code">IK_B</code> using
+        <code class="inline-code">y = (u − 1)/(u + 1)</code>.
       </p>
       <p class="small-note small-note--caution">
         <strong>Read the guarantee precisely.</strong> A valid signature proves that <em>whoever holds the secret behind
@@ -613,7 +615,7 @@ function renderPanel5(data: ProcessedDemoData): string {
       ${renderPrimitiveChips()}
       <p>
         This abbreviated teaching view shows Alice’s identity and ephemeral public keys, the one-time prekey identifier when used, and the illustrative AES-GCM values. Signal X3DH §3.3 also identifies the signed prekey used, which this view omits.
-        Bob reconstructs SK from his side and decrypts when the offered bundle is his.
+        Bob reconstructs SK from his side. The result below reports whether authenticated decryption of this initial message succeeded.
       </p>
       <div class="kv-grid">
         ${kvRow("Header: EK_A public", hexChip(data.initialMessage.ekAPub, "alice", false, "EK_A on wire"))}

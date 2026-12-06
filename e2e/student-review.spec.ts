@@ -1,4 +1,4 @@
-import { hkdfSync } from 'node:crypto';
+import { createPublicKey, hkdfSync, verify } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -98,4 +98,41 @@ test('X3DH key schedule and prekey limits agree with the honest transcript', asy
   await page.locator('[data-scenario="dropOpk"]').click();
   await expectSchedule(3);
   await expect(page.getByRole('group', { name: 'Header: OPK_B id' })).toHaveCount(0);
+});
+
+test('the signed-prekey lesson identifies the exact bytes verified', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const panel = page.locator('#panel-host');
+  await expect(panel.locator('#signed-prekey-encoding')).toContainText('32 raw X25519 public-key bytes');
+  await expect(panel.getByRole('link', { name: 'encoding recommended in §2.1' })).toHaveAttribute(
+    'href', 'https://signal.org/docs/specifications/x3dh/#x3dh-parameters',
+  );
+  const readBytes = async (label: RegExp) =>
+    Buffer.from((await panel.getByRole('button', { name: label }).getAttribute('data-full'))!, 'hex');
+  const identity = await readBytes(/^IK_B public: public key, 32 bytes/);
+  const prekey = await readBytes(/^SPK_B public: public key, 32 bytes/);
+  const signature = await readBytes(/^SPK signature: XEdDSA signature, 64 bytes/);
+
+  // Derive the Ed25519 verification key independently from the displayed X25519 identity.
+  const p = (1n << 255n) - 19n;
+  const u = BigInt('0x' + Buffer.from(identity).reverse().toString('hex'));
+  let inverse = 1n;
+  let base = (u + 1n) % p;
+  for (let exponent = p - 2n; exponent > 0n; exponent >>= 1n) {
+    if (exponent & 1n) inverse = inverse * base % p;
+    base = base * base % p;
+  }
+  const y = (u + p - 1n) * inverse % p;
+  const edwards = Buffer.from(y.toString(16).padStart(64, '0'), 'hex').reverse();
+  const key = createPublicKey({
+    key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), edwards]),
+    type: 'spki',
+    format: 'der',
+  });
+  expect(verify(null, prekey, key, signature)).toBe(true);
+  expect(verify(null, Buffer.concat([Buffer.from([0x05]), prekey]), key, signature)).toBe(false);
+  const axe = await new AxeBuilder({ page }).include('#panel-host')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
 });

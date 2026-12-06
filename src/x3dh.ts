@@ -88,7 +88,8 @@ export function createBobState(): BobState {
   const spkB = generateX25519KeyPair();
   const opkB = generateX25519KeyPair();
 
-  // Sig(IK_B, Encode(SPK_B)) — X3DH §3.2. The identity secret that performs
+  // Sig(IK_B, Encode(SPK_B)) — X3DH §3.2. This exhibit encodes SPK_B as
+  // the raw X25519 public-key bytes. The identity secret that performs
   // DH2 is the same secret that signs, binding the prekey to the identity key.
   // Its owner must still be authenticated out of band to call it Bob's key.
   const spkSignature = xeddsaSign(ikB.privateKey, spkB.publicKey);
