@@ -102,11 +102,11 @@ function renderPrimitiveChips(): string {
 function renderTimeline(activeBeat: 0 | 1 | 2): string {
   const beats = [
     { t: "t0", who: "Bob", state: "offline", text: "publishes prekey bundle to the server, then goes dark" },
-    { t: "t1", who: "Alice", state: "online", text: "fetches the bundle & derives SK — Bob never wakes up" },
-    { t: "t2", who: "Bob", state: "online", text: "comes online, reconstructs the same SK, decrypts" }
+    { t: "t1", who: "Alice", state: "online", text: "fetches the bundle and verifies the signed prekey before deriving SK" },
+    { t: "t2", who: "Bob", state: "online", text: "comes online, derives SK from his side and checks the initial message" }
   ];
   return `
-    <ol class="timeline" aria-label="Asynchronous handshake timeline">
+    <ol class="timeline" aria-label="Asynchronous handshake steps">
       ${beats
         .map((b, i) => {
           const cls = i === activeBeat ? "active" : i < activeBeat ? "done" : "";

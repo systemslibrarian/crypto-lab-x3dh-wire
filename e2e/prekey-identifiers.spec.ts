@@ -26,6 +26,8 @@ test('initial message identifies the signed prekey and only the selected one-tim
     return value!;
   };
   const field = (name: string) => panel.getByRole('group', { name, exact: true }).locator('code');
+  const timeline = panel.getByRole('list', { name: 'Asynchronous handshake steps' });
+  await expect(timeline).toContainText('verifies the signed prekey before deriving SK');
 
   const signed = await field('Offered signed prekey ID').innerText();
   const oneTime = await field('Offered one-time prekey ID').innerText();
@@ -43,6 +45,7 @@ test('initial message identifies the signed prekey and only the selected one-tim
   ];
   for (const count of [4, 3]) {
     await step(3);
+    await expect(timeline.locator('[aria-current="step"]')).toContainText('checks the initial message');
     const input = Buffer.concat([Buffer.alloc(32, 0xff), ...dh.slice(0, count)]);
     const secret = Buffer.from(hkdfSync('sha256', input, Buffer.alloc(32), 'WhisperText', 32)).toString('hex');
     await expect(panel.getByRole('region', { name: 'Alice derived shared secret' })).toHaveText(secret);
