@@ -64,7 +64,7 @@ describe("SPK signature authentication", () => {
   it("the bundle publishes no standalone signing key", () => {
     const bundle = createBobState().bundle;
     expect(Object.keys(bundle).sort()).toEqual(
-      ["ikBPub", "opkBPub", "opkId", "spkBPub", "spkSignature"].sort()
+      ["ikBPub", "opkBPub", "opkId", "spkBPub", "spkId", "spkSignature"].sort()
     );
   });
 

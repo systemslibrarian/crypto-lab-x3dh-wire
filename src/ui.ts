@@ -152,11 +152,11 @@ function renderHoldsWhat(data: DemoData): string {
 
         <div class="holds-box holds-box--server">
           <h3>Server bundle <span class="keytag keytag--pub">public</span></h3>
-          <p class="holds-tag">Bob uploads this, then can go offline</p>
+          <p class="holds-tag">Public keys offered to Alice by the server</p>
           <dl class="holds-keys">
-            <dt>IK_B</dt><dd>${hexChip(b.ikBPub, "pub", false, "Bob identity public key")}</dd>
-            <dt>SPK_B · ${term("signed prekey", "signed prekey")}</dt><dd>${hexChip(b.spkBPub, "pub", false, "Bob signed prekey public")}</dd>
-            <dt>OPK_B · ${term("OPK", "opk")}</dt><dd>${data.withOpk ? hexChip(b.opkBPub, "pub", false, "Bob one-time prekey public") : hexChip(null, "pub", false, "OPK")}</dd>
+            <dt>IK_B</dt><dd>${hexChip(b.ikBPub, "pub", false, "Offered identity public key")}</dd>
+            <dt>SPK_B · ${term("signed prekey", "signed prekey")}</dt><dd>${hexChip(b.spkBPub, "pub", false, "Offered signed prekey public")}</dd>
+            <dt>OPK_B · ${term("OPK", "opk")}</dt><dd>${data.withOpk ? hexChip(b.opkBPub, "pub", false, "Offered one-time prekey public") : hexChip(null, "pub", false, "OPK")}</dd>
           </dl>
         </div>
 
@@ -169,7 +169,7 @@ function renderHoldsWhat(data: DemoData): string {
             <dt>SPK_B <span class="keytag keytag--priv">private</span></dt>
             <dd>${hexChip(data.bob.spkB.privateKey, "bob", true, "Bob signed prekey private")}</dd>
             <dt>OPK_B <span class="keytag keytag--priv">private</span></dt>
-            <dd>${data.withOpk ? hexChip(data.bob.opkB.privateKey, "bob", true, "Bob one-time prekey private") : hexChip(null, "bob", true, "OPK")}</dd>
+            <dd>${data.withOpk ? hexChip(data.bob.opkB.privateKey, "bob", true, "Bob one-time prekey private") : "No one-time prekey selected in this transcript."}</dd>
           </dl>
         </div>
       </div>
@@ -248,7 +248,9 @@ function renderPanel1(data: DemoData): string {
       <div class="kv-grid">
         ${kvRow("IK_B public (X25519)", hexChip(data.bundle.ikBPub, "pub", false, "IK_B public"))}
         ${kvRow("SPK_B public (X25519)", hexChip(data.bundle.spkBPub, "pub", false, "SPK_B public"))}
+        ${kvRow("Offered signed prekey ID", `<code>${data.bundle.spkId}</code>`)}
         ${kvRow("OPK_B public (X25519)", data.withOpk ? hexChip(data.bundle.opkBPub, "pub", false, "OPK_B public") : hexChip(null, "pub", false, "OPK_B"))}
+        ${data.withOpk ? kvRow("Offered one-time prekey ID", `<code>${data.bundle.opkId}</code>`) : ""}
         ${kvRow("SPK signature — Sig(IK_B, SPK_B)", hexChip(data.bundle.spkSignature, "bob", false, "SPK signature", "XEdDSA signature"))}
         ${kvRow("Verified against", `<code class="inline-code">IK_B public — no separate signing key</code>`)}
         ${kvRow("Signature verification", `<code class="verdict ${data.signatureOk ? "verdict--ok" : "verdict--bad"}">${data.signatureOk ? "valid" : data.spkSubstituted ? "INVALID — SPK_B is not signed by this IK_B" : "INVALID — tampered"}</code>`)}
@@ -616,12 +618,13 @@ function renderPanel5(data: ProcessedDemoData): string {
       <h2>Panel 5: Handoff to Double Ratchet</h2>
       ${renderPrimitiveChips()}
       <p>
-        This abbreviated teaching view shows Alice’s identity and ephemeral public keys, the one-time prekey identifier when used, and the illustrative AES-GCM values. Signal X3DH §3.3 also identifies the signed prekey used, which this view omits.
+        In this abbreviated teaching view, Alice’s initial message identifies the signed prekey and includes a one-time prekey identifier only if she used one. Bob uses these identifiers to select the corresponding private keys in X3DH. The browser displays classroom identifiers and uses a single key fixture.
         Bob reconstructs SK from his side. The result below reports whether authenticated decryption of this initial message succeeded.
       </p>
       <div class="kv-grid">
         ${kvRow("Header: EK_A public", hexChip(data.initialMessage.ekAPub, "alice", false, "EK_A on wire"))}
         ${kvRow("Header: IK_A public", hexChip(data.initialMessage.ikAPub, "alice", false, "IK_A on wire"))}
+        ${kvRow("Header: SPK_B id", `<code>${data.initialMessage.spkId}</code>`)}
         ${data.initialMessage.opkId === null ? "" : kvRow("Header: OPK_B id", `<code>${data.initialMessage.opkId}</code>`)}
         ${kvRow("AES-GCM IV", hexChip(data.initialMessage.iv, "pub", false, "AES-GCM IV", "nonce"))}
         ${kvRow("First encrypted message", hexChip(data.initialMessage.ciphertext, "pub", false, "Ciphertext", "authenticated ciphertext"))}

@@ -18,6 +18,7 @@ export type X25519KeyPair = {
 export type BobBundle = {
   ikBPub: Uint8Array;
   spkBPub: Uint8Array;
+  spkId: number;
   opkBPub: Uint8Array;
   opkId: number;
   /**
@@ -51,6 +52,7 @@ export type DhSet = {
 export type InitialMessage = {
   ikAPub: Uint8Array;
   ekAPub: Uint8Array;
+  spkId: number;
   opkId: number | null;
   iv: Uint8Array;
   ciphertext: Uint8Array;
@@ -87,6 +89,7 @@ export function createBobState(): BobState {
   const ikB = generateX25519KeyPair();
   const spkB = generateX25519KeyPair();
   const opkB = generateX25519KeyPair();
+  const [signed, oneTime] = crypto.getRandomValues(new Uint32Array(2));
 
   // Sig(IK_B, Encode(SPK_B)) — X3DH §3.2. This exhibit encodes SPK_B as
   // the raw X25519 public-key bytes. The identity secret that performs
@@ -101,8 +104,9 @@ export function createBobState(): BobState {
     bundle: {
       ikBPub: ikB.publicKey,
       spkBPub: spkB.publicKey,
+      spkId: 100000 + (signed % 900000),
       opkBPub: opkB.publicKey,
-      opkId: 100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000),
+      opkId: 100000 + (oneTime % 900000),
       spkSignature
     }
   };
@@ -333,6 +337,7 @@ export async function buildDemoState(
   const initialMessage: InitialMessage = {
     ikAPub: alice.ikA.publicKey,
     ekAPub: ekAPubOnWire,
+    spkId: bundle.spkId,
     opkId: withOpk ? bundle.opkId : null,
     iv: encrypted.iv,
     ciphertext: encrypted.ciphertext
