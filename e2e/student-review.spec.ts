@@ -87,6 +87,10 @@ test('X3DH key schedule and prekey limits agree with the honest transcript', asy
     await page.locator('[data-step="4"]').click();
     await expect(panel).toContainText('Hi Bob');
     await expect(panel).toContainText('even with AD');
+    await expect(panel).toContainText('randomize Bob’s encryption key before he sends encrypted data');
+    await expect(panel.getByRole('link', { name: 'X3DH §4.3' })).toHaveAttribute(
+      'href', 'https://signal.org/docs/specifications/x3dh/#replay-and-key-reuse',
+    );
     const lifecycle = panel.locator('#prekey-lifecycle');
     await expect(lifecycle).toContainText('does not maintain a prekey inventory');
     await expect(lifecycle).toContainText('once Bob deletes the old private key');
@@ -137,4 +141,26 @@ test('the signed-prekey lesson identifies the exact bytes verified', async ({ pa
   const axe = await new AxeBuilder({ page }).include('#panel-host')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations).toEqual([]);
+});
+
+test('Alice’s long-term identity and per-handshake ephemeral key have different lifetimes', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.locator('#panel-host');
+  await page.locator('[data-step="1"]').click();
+  await expect(panel).toContainText('Alice already has her long-term identity key IK_A');
+  await expect(panel).toContainText('she creates a fresh ephemeral key');
+  await expect(panel).toContainText('keeps them fixed as you compare classroom scenarios');
+  const keys = ['IK_A public', 'EK_A public'].map(name => panel.getByRole('button', { name: new RegExp('^' + name + ':') }));
+  const initial = await Promise.all(keys.map(key => key.getAttribute('data-full')));
+  expect(initial.every(value => /^[0-9a-f]{64}$/.test(value ?? ''))).toBe(true);
+
+  await page.locator('[data-step="4"]').click();
+  await page.locator('#unlock-experiments').click();
+  await page.locator('[data-scenario="dropOpk"]').click();
+  await page.locator('[data-step="1"]').click();
+  for (const [index, key] of keys.entries()) await expect(key).toHaveAttribute('data-full', initial[index]!);
+
+  await page.locator('#lab-regenerate').click();
+  await page.locator('[data-step="1"]').click();
+  for (const [index, key] of keys.entries()) await expect(key).not.toHaveAttribute('data-full', initial[index]!);
 });

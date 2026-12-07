@@ -61,7 +61,7 @@ const GLOSSARY: Record<string, string> = {
   xeddsa:
     "Signal's scheme for making Ed25519-style signatures with an X25519 key, so ONE identity key can both do Diffie-Hellman and sign. X3DH requires it, and this demo implements it: SPK_B is signed with Bob's IK_B secret and verified against IK_B itself.",
   "associated data":
-    "AD = Encode(IK_A) ‖ Encode(IK_B), which real X3DH feeds to the AEAD alongside the ciphertext so the encrypted message is cryptographically bound to both identities. This demo omits AD — see the note on Panel 5.",
+    "AD = Encode(IK_A) ‖ Encode(IK_B), which real X3DH supplies to the AEAD to authenticate the two encoded identity keys alongside the initial ciphertext. This demo omits AD — see the note on Panel 5.",
   "domain separator":
     "The 32 bytes of 0xFF prepended before the DH outputs (57 bytes for X448). The X3DH spec gives its purpose plainly: cryptographic domain separation with XEdDSA, so this KDF input can never be confused with material XEdDSA signs.",
   "info string":
@@ -192,7 +192,7 @@ function renderControls(scenario: Scenario): string {
   return `
     <section class="lab-controls panel-card" aria-labelledby="lab-heading">
       <h2 id="lab-heading">Break it yourself</h2>
-      <p class="lab-lead">Every toggle re-runs the real handshake in your browser and shows the true downstream effect. Nothing here is pre-baked.</p>
+      <p class="lab-lead">Changing a toggle recomputes the example with the same classroom key fixture, letting you vary one condition at a time. Regenerate all keys makes a new fixture.</p>
       <div class="lab-grid">
         <button type="button" class="lab-regen" id="lab-regenerate" aria-label="Regenerate all keys and re-run the handshake">↻ Regenerate all keys</button>
         ${toggle("tamperSpkSignature", scenario.tamperSpkSignature, "Tamper SPK signature", "flip a byte → XEdDSA verify fails")}
@@ -289,7 +289,7 @@ function renderPanel2(data: DemoData): string {
       <h2>Panel 2: Alice Initiates</h2>
       ${renderPrimitiveChips()}
       ${renderTimeline(1)}
-      <p>Alice generates her identity key IK_A and a fresh ${term("ephemeral key", "ephemeral key")} EK_A, then fetches the offered bundle. Bob is still offline. ${data.scenario.substituteBundle ? "This offered bundle belongs to an attacker, even though its signed prekey verifies against its own identity key." : ""}</p>
+      <p>Alice already has her long-term identity key IK_A. She fetches the offered bundle while Bob is offline and checks its prekey signature and identity. Then she creates a fresh ${term("ephemeral key", "ephemeral key")} EK_A for this handshake. The browser creates both example keys up front and keeps them fixed as you compare classroom scenarios. ${data.scenario.substituteBundle ? "This offered bundle belongs to an attacker, even though its signed prekey verifies against its own identity key." : ""}</p>
       <div class="kv-grid">
         ${kvRow("IK_A public", hexChip(data.alice.ikA.publicKey, "alice", false, "IK_A public"))}
         ${kvRow("EK_A public", hexChip(data.alice.ekA.publicKey, "alice", false, "EK_A public"))}
@@ -633,7 +633,7 @@ function renderPanel5(data: ProcessedDemoData): string {
         This demo calls AES-GCM with <em>no</em> AD field at all, so the ciphertext here is authenticated under the derived
         key, without the spec’s explicit AEAD binding to the two encoded identity keys.
         <a href="https://signal.org/docs/specifications/x3dh/#protocol-replay" target="_blank" rel="noreferrer">Replay is a separate issue</a>:
-        X3DH can accept a replay under the same identities when no one-time prekey was used, even with AD.
+        X3DH can accept a replay under the same identities when no one-time prekey was used, even with AD. A replay that is accepted can make Bob derive the same SK again. <a href="https://signal.org/docs/specifications/x3dh/#replay-and-key-reuse" target="_blank" rel="noreferrer">X3DH §4.3</a> requires the follow-on protocol to randomize Bob’s encryption key before he sends encrypted data.
       </p>
       <p class="small-note" id="prekey-lifecycle">
         <strong>Prekey lifecycle:</strong> This browser shows one initial message. It does not maintain a prekey inventory,
