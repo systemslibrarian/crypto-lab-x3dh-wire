@@ -15,8 +15,9 @@ type ProcessedDemoData = Extract<DemoData, { status: "processed" }>;
 
 // ── Hex helpers ──────────────────────────────────────────────────────────
 // A newcomer drowns in 64-char hex, so full values collapse to head…tail with
-// a click-to-expand. The full string is always in the DOM (title + expand) so
-// no information is lost and nothing is faked.
+// a click-to-expand. The disclosure exposes the full value to assistive
+// technology when it is shown.
+let hexChipSequence = 0;
 function shortHex(hex: string): string {
   if (hex.length <= 20) return hex;
   return `${hex.slice(0, 8)}…${hex.slice(-8)}`;
@@ -28,7 +29,8 @@ function hexChip(bytes: Uint8Array | null, owner: "alice" | "bob" | "pub", secre
   }
   const hex = bytesToHex(bytes);
   const kind = secret ? "private" : "public";
-  return `<button type="button" class="hexchip hexchip--${owner} hexchip--${kind}" data-full="${hex}" data-short="${shortHex(hex)}" aria-label="${label}: ${byteType}, ${hex.length / 2} bytes. Activate to reveal full hex." title="${hex}"><span class="hexchip-dot" aria-hidden="true"></span><span class="hexchip-hex">${shortHex(hex)}</span></button>`;
+  const valueId = `hexchip-value-${++hexChipSequence}`;
+  return `<button type="button" class="hexchip hexchip--${owner} hexchip--${kind}" data-full="${hex}" data-short="${shortHex(hex)}" aria-label="${label}: ${byteType}, ${hex.length / 2} bytes. Show full hex." aria-pressed="false"><span class="hexchip-dot" aria-hidden="true"></span><span class="hexchip-hex" id="${valueId}">${shortHex(hex)}</span></button>`;
 }
 
 // ── Key/value rows ───────────────────────────────────────────────────────
@@ -795,6 +797,9 @@ function wireHexChips() {
     if (!hexEl) return;
     const expanded = chip.classList.toggle("expanded");
     hexEl.textContent = expanded ? (chip.dataset.full ?? "") : (chip.dataset.short ?? "");
+    chip.setAttribute("aria-pressed", String(expanded));
+    if (expanded) chip.setAttribute("aria-describedby", hexEl.id);
+    else chip.removeAttribute("aria-describedby");
   });
 }
 
