@@ -120,6 +120,15 @@ test('X3DH key schedule and prekey limits agree with the honest transcript', asy
     const lifecycle = panel.locator('#prekey-lifecycle');
     await expect(lifecycle).toContainText('does not maintain a prekey inventory');
     await expect(lifecycle).toContainText('once Bob deletes the old private key');
+    if (terms === 4) {
+      await expect(lifecycle).toContainText('The server removes the public one-time prekey when it hands it out.');
+      await expect(lifecycle).toContainText('Bob keeps the matching private key until he successfully decrypts the initial message.');
+    } else {
+      await expect(lifecycle).toContainText('There is no one-time prekey to consume in this handshake.');
+    }
+    await expect(lifecycle.getByRole('link', { name: 'X3DH §3.3' })).toHaveAttribute(
+      'href', 'https://signal.org/docs/specifications/x3dh/#sending-the-initial-message',
+    );
     await expect(lifecycle.getByRole('link', { name: 'X3DH §4.6' })).toHaveAttribute(
       'href', 'https://signal.org/docs/specifications/x3dh/#key-compromise',
     );

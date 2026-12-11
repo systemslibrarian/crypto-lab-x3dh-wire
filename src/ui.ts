@@ -643,11 +643,15 @@ function renderPanel5(data: ProcessedDemoData): string {
       <p class="small-note" id="prekey-lifecycle">
         <strong>Prekey lifecycle:</strong>
         ${data.withOpk
+          ? "The server removes the public one-time prekey when it hands it out. Bob keeps the matching private key until he successfully decrypts the initial message."
+          : "There is no one-time prekey to consume in this handshake."}
+        ${data.withOpk
           ? "This transcript used a one-time prekey. In X3DH, after Bob deletes its private key following successful decryption, someone who later obtains both Bob’s identity private key and this signed prekey’s private key would still lack the input for DH4. The earlier shared secret stays protected against that key compromise."
           : "This transcript used no one-time prekey. A later compromise of Bob’s identity private key and this signed prekey’s private key can expose the initial secret while Bob still holds the signed prekey’s private key."}
         Rotating signed prekeys limits that exposure once Bob deletes the old private key.
         This browser shows one initial message. It does not maintain a prekey inventory, delete a used key, or test replay handling.
-        See <a href="https://signal.org/docs/specifications/x3dh/#receiving-the-initial-message">X3DH §3.4</a>
+        See <a href="https://signal.org/docs/specifications/x3dh/#sending-the-initial-message">X3DH §3.3</a>,
+        <a href="https://signal.org/docs/specifications/x3dh/#receiving-the-initial-message">X3DH §3.4</a>
         and <a href="https://signal.org/docs/specifications/x3dh/#key-compromise">X3DH §4.6</a>.
       </p>
       <p class="bridge-text">
