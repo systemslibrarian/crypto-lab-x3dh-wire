@@ -943,19 +943,18 @@ export async function renderDemo() {
 
   // Arrow-key navigation on the stepper.
   app.addEventListener("keydown", async (event) => {
-    const target = event.target as HTMLElement;
-    if (!target.closest(".stepper")) return;
-    if (aborted) return;
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".stepper .step-btn");
+    if (!button || button.disabled || aborted) return;
+    const focused = Number(button.dataset.step);
     const last = PANEL_LABELS.length - 1;
-    let next = state.panelIndex;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = Math.min(last, state.panelIndex + 1);
-    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = Math.max(0, state.panelIndex - 1);
+    let next: number;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = Math.min(last, focused + 1);
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = Math.max(0, focused - 1);
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = last;
     else return;
     event.preventDefault();
     state.panelIndex = next;
-    await rerender("none");
-    document.querySelectorAll<HTMLButtonElement>(".step-btn")[next]?.focus();
+    await rerender({ control: `.stepper .step-btn[data-step="${next}"]:not(:disabled)` });
   });
 }

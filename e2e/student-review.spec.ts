@@ -2,6 +2,32 @@ import { createPublicKey, hkdfSync, verify } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+test('the stepper follows the keyboard-focused panel button', async ({ page }) => {
+  await page.goto('./');
+  const stepper = page.getByRole('navigation', { name: 'Protocol step selector' });
+  const first = stepper.getByRole('button', { name: 'Panel 1: Key Registry' });
+  const fourth = stepper.getByRole('button', { name: 'Panel 4: KDF + Shared Secret' });
+  const fifth = stepper.getByRole('button', { name: 'Panel 5: Handoff to Double Ratchet' });
+  const panel = page.locator('#panel-host');
+
+  await first.focus();
+  for (let index = 0; index < 3; index++) await page.keyboard.press('Tab');
+  await expect(fourth).toBeFocused();
+  await expect(first).toHaveAttribute('aria-current', 'step');
+  await page.keyboard.press('ArrowRight');
+  await expect(fifth).toBeFocused();
+  await expect(fifth).toHaveAttribute('aria-current', 'step');
+  await expect(panel).toContainText('Bob decrypts');
+  await page.keyboard.press('ArrowLeft');
+  await expect(fourth).toBeFocused();
+  await expect(fourth).toHaveAttribute('aria-current', 'step');
+  await page.keyboard.press('Home');
+  await expect(first).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(fifth).toBeFocused();
+  await expect(panel).toContainText('Bob decrypts');
+});
+
 test('the final panel explains a skipped walkthrough and the two ratchet starting states', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#unlock-experiments')).toBeDisabled();
