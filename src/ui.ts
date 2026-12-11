@@ -641,12 +641,14 @@ function renderPanel5(data: ProcessedDemoData): string {
         X3DH can accept a replay under the same identities when no one-time prekey was used, even with AD. A replay that is accepted can make Bob derive the same SK again. <a href="https://signal.org/docs/specifications/x3dh/#replay-and-key-reuse" target="_blank" rel="noreferrer">X3DH §4.3</a> requires the follow-on protocol to randomize Bob’s encryption key before he sends encrypted data.
       </p>
       <p class="small-note" id="prekey-lifecycle">
-        <strong>Prekey lifecycle:</strong> This browser shows one initial message. It does not maintain a prekey inventory,
-        delete a used key, or test replay handling. In X3DH, Bob deletes a used one-time prekey's private key
-        after successful decryption. Without a one-time prekey, the initial secret remains exposed
-        if Bob’s identity key and the signed prekey used for that session are both later compromised.
-        Rotating signed prekeys reduces that exposure once Bob deletes the old private key.
-        See <a href="https://signal.org/docs/specifications/x3dh/#key-compromise">X3DH §4.6</a>.
+        <strong>Prekey lifecycle:</strong>
+        ${data.withOpk
+          ? "This transcript used a one-time prekey. In X3DH, after Bob deletes its private key following successful decryption, someone who later obtains both Bob’s identity private key and this signed prekey’s private key would still lack the input for DH4. The earlier shared secret stays protected against that key compromise."
+          : "This transcript used no one-time prekey. A later compromise of Bob’s identity private key and this signed prekey’s private key can expose the initial secret while Bob still holds the signed prekey’s private key."}
+        Rotating signed prekeys limits that exposure once Bob deletes the old private key.
+        This browser shows one initial message. It does not maintain a prekey inventory, delete a used key, or test replay handling.
+        See <a href="https://signal.org/docs/specifications/x3dh/#receiving-the-initial-message">X3DH §3.4</a>
+        and <a href="https://signal.org/docs/specifications/x3dh/#key-compromise">X3DH §4.6</a>.
       </p>
       <p class="bridge-text">
         ${ok ? "A successful X3DH shared secret can initialize a Double Ratchet. Bob starts with SK as his root key. Alice mixes SK with a fresh Diffie–Hellman result to derive her initial root and sending chain keys." : "Bob could not authenticate this first message, so this run has no successful handoff."}

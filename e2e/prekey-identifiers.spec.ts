@@ -54,8 +54,13 @@ test('initial message identifies the signed prekey and only the selected one-tim
     await step(4);
     await expect(field('Header: SPK_B id')).toHaveText(signed);
     await expect(panel).toContainText('Hi Bob');
+    const lifecycle = panel.locator('#prekey-lifecycle');
+    await expect(lifecycle).toContainText('does not maintain a prekey inventory');
     if (count === 4) {
       await expect(field('Header: OPK_B id')).toHaveText(oneTime);
+      await expect(lifecycle).toContainText('This transcript used a one-time prekey.');
+      await expect(lifecycle).toContainText('after Bob deletes its private key');
+      await expect(lifecycle).toContainText('would still lack the input for DH4');
       await page.locator('#unlock-experiments').press('Enter');
       await page.locator('[data-scenario="dropOpk"]').press('Enter');
       await step(0);
@@ -64,6 +69,8 @@ test('initial message identifies the signed prekey and only the selected one-tim
       await expect(page.locator('.holds-box--bob')).toContainText('No one-time prekey selected in this transcript.');
     } else {
       await expect(field('Header: OPK_B id')).toHaveCount(0);
+      await expect(lifecycle).toContainText('This transcript used no one-time prekey.');
+      await expect(lifecycle).toContainText('while Bob still holds the signed prekey’s private key');
     }
   }
   const result = await new AxeBuilder({ page }).include('#panel-host')
