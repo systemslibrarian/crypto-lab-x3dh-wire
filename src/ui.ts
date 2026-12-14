@@ -51,13 +51,13 @@ function kvRow(label: string, value: string): string {
 // a popover-like <button> with aria-describedby wiring for screen readers.
 const GLOSSARY: Record<string, string> = {
   prekey:
-    "A key Bob uploads to the server AHEAD of time so Alice can start a session while Bob is offline.",
+    "A key pair Bob prepares in advance. He publishes the public half and keeps the private half so Alice can start a session while he is offline.",
   "signed prekey":
     "A medium-term prekey (SPK) signed under the bundle's identity key. Alice must independently verify that identity key belongs to Bob; a valid signature alone does not prove it.",
   "ephemeral key":
     "A single-use key (EK_A) Alice generates for this handshake. X3DH discards its private half after deriving the shared secret.",
   opk:
-    "One-time prekey: a prekey Bob uploads in bulk and uses exactly once, giving each first message its own extra forward-secrecy term (DH4).",
+    "One-time prekey: Bob publishes the public half to the server, which assigns it at most once. Alice and Bob include DH4 when an OPK is available for the handshake.",
   "forward secrecy":
     "Forward secrecy protects past sessions against specified later key compromises. In X3DH, that protection depends on which prekeys were used and which private keys were deleted.",
   xeddsa:
@@ -82,7 +82,7 @@ function term(text: string, key: string): string {
   const def = GLOSSARY[key.toLowerCase()];
   if (!def) return text;
   const id = `gloss-${key.toLowerCase().replace(/[^a-z]+/g, "-")}-${++glossSeq}`;
-  return `<button type="button" class="gloss" aria-describedby="${id}"><span class="gloss-term">${text}</span><span class="gloss-pop" role="tooltip" id="${id}">${def}</span></button>`;
+  return `<button type="button" class="gloss" aria-labelledby="${id}-term" aria-describedby="${id}"><span class="gloss-term" id="${id}-term">${text}</span><span class="gloss-pop" role="tooltip" id="${id}">${def}</span></button>`;
 }
 
 // ── Primitive chips ──────────────────────────────────────────────────────
@@ -711,7 +711,7 @@ function renderStaticSections(): string {
     <section class="why-matters panel-card" aria-labelledby="why-heading">
       <h2 id="why-heading">Why this matters</h2>
       <p><strong>Asynchronous messaging:</strong> Alice can start a secure session while Bob is offline by using Bob's prekey bundle.</p>
-      <p><strong>Offline recipients:</strong> Bob uploads signed prekeys and one-time prekeys ahead of time, enabling first-contact encryption.</p>
+      <p><strong>Offline recipients:</strong> Bob publishes a signed public prekey ahead of time and can supply optional public one-time prekeys, enabling first-contact encryption.</p>
       <p><strong>Forward secrecy from first message:</strong> ephemeral keys and consumed OPKs reduce damage from future key compromise.</p>
     </section>
 
