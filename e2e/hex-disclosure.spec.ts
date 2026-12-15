@@ -8,12 +8,15 @@ test('keyboard hex inspection announces state and exposes the full value', async
   const chip = page.getByRole('button', { name: /^AES-GCM IV: nonce/ });
   const hex = await chip.getAttribute('data-full');
   expect(hex).toMatch(/^[0-9a-f]{24}$/);
+  const abbreviated = await chip.locator('.hexchip-hex').innerText();
+  await expect(chip).toHaveAccessibleName(new RegExp(abbreviated));
   await expect(chip).toHaveAttribute('aria-pressed', 'false');
   await chip.focus();
   await page.keyboard.press('Enter');
   await expect(chip).toBeFocused();
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
   await expect(chip).toHaveAccessibleDescription(hex!);
+  await expect(chip).toHaveAccessibleName(new RegExp(hex!));
   await page.keyboard.press('Space');
   await expect(chip).toHaveAttribute('aria-pressed', 'false');
   await expect(chip).not.toHaveAccessibleDescription(hex!);

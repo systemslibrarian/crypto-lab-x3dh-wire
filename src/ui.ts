@@ -30,7 +30,9 @@ function hexChip(bytes: Uint8Array | null, owner: "alice" | "bob" | "pub", secre
   const hex = bytesToHex(bytes);
   const kind = secret ? "private" : "public";
   const valueId = `hexchip-value-${++hexChipSequence}`;
-  return `<button type="button" class="hexchip hexchip--${owner} hexchip--${kind}" data-full="${hex}" data-short="${shortHex(hex)}" aria-label="${label}: ${byteType}, ${hex.length / 2} bytes. Show full hex." aria-pressed="false"><span class="hexchip-dot" aria-hidden="true"></span><span class="hexchip-hex" id="${valueId}">${shortHex(hex)}</span></button>`;
+  const short = shortHex(hex);
+  const context = `${label}: ${byteType}, ${hex.length / 2} bytes.`;
+  return `<button type="button" class="hexchip hexchip--${owner} hexchip--${kind}" data-full="${hex}" data-short="${short}" data-context="${context}" aria-label="${context} ${short}. Show full hex." aria-pressed="false"><span class="hexchip-dot" aria-hidden="true"></span><span class="hexchip-hex" id="${valueId}">${short}</span></button>`;
 }
 
 // ── Key/value rows ───────────────────────────────────────────────────────
@@ -293,7 +295,7 @@ function renderPanel2(data: DemoData): string {
       <h2>Panel 2: Alice Initiates</h2>
       ${renderPrimitiveChips()}
       ${renderTimeline(1)}
-      <p>Alice already has her long-term identity key IK_A. She fetches the offered bundle while Bob is offline and checks its prekey signature and identity. Then she creates a fresh ${term("ephemeral key", "ephemeral key")} EK_A for this handshake. The browser creates both example keys up front and keeps them fixed as you compare classroom scenarios. ${data.scenario.substituteBundle ? "This offered bundle belongs to an attacker, even though its signed prekey verifies against its own identity key." : ""}</p>
+      <p>Alice already has her long-term identity key IK_A. She fetches the offered bundle while Bob is offline and verifies the signed prekey against the identity key in that bundle. A trusted comparison is needed to establish whose identity key she received. Then she creates a fresh ${term("ephemeral key", "ephemeral key")} EK_A for this handshake. The browser creates both example keys up front and keeps them fixed as you compare classroom scenarios. ${data.scenario.substituteBundle ? "This offered bundle belongs to an attacker, even though its signed prekey verifies against its own identity key." : ""}</p>
       <div class="kv-grid">
         ${kvRow("IK_A public", hexChip(data.alice.ikA.publicKey, "alice", false, "IK_A public"))}
         ${kvRow("EK_A public", hexChip(data.alice.ekA.publicKey, "alice", false, "EK_A public"))}
@@ -805,7 +807,10 @@ function wireHexChips() {
     const hexEl = chip.querySelector<HTMLElement>(".hexchip-hex");
     if (!hexEl) return;
     const expanded = chip.classList.toggle("expanded");
-    hexEl.textContent = expanded ? (chip.dataset.full ?? "") : (chip.dataset.short ?? "");
+    const value = expanded ? chip.dataset.full : chip.dataset.short;
+    hexEl.textContent = value ?? "";
+    const action = expanded ? "Show abbreviated hex." : "Show full hex.";
+    chip.setAttribute("aria-label", `${chip.dataset.context} ${value}. ${action}`);
     chip.setAttribute("aria-pressed", String(expanded));
     if (expanded) chip.setAttribute("aria-describedby", hexEl.id);
     else chip.removeAttribute("aria-describedby");

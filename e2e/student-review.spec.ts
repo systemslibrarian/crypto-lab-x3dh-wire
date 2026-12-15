@@ -28,6 +28,21 @@ test('the stepper follows the keyboard-focused panel button', async ({ page }) =
   await expect(panel).toContainText('Bob decrypts');
 });
 
+test('the initiation step separates signature verification from identifying Bob', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await page.locator('[data-step="1"]').press('Enter');
+  const panel = page.locator('#panel-host');
+  await expect(panel).toContainText('verifies the signed prekey against the identity key in that bundle');
+  await expect(panel).toContainText('A trusted comparison is needed to establish whose identity key she received');
+  const axe = await new AxeBuilder({ page }).include('#panel-host')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
+  await page.locator('[data-step="4"]').press('Enter');
+  await expect(panel.getByRole('group', { name: 'Bob decrypts' })).toContainText('Hi Bob');
+});
+
 test('the final panel explains a skipped walkthrough and the two ratchet starting states', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#unlock-experiments')).toBeDisabled();
