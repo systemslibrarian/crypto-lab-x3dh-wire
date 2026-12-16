@@ -771,7 +771,7 @@ function renderAppShell(data: DemoData, state: LabState): string {
         report that affected recipients saw a safety-number-change alert in the one-to-one incident they studied.
         Comparing the displayed safety numbers in that case still showed a match.
         Signal patched the reported issue. The example concerns how the application binds a session to an identity.
-        This lesson shows the classical X3DH key agreement and checks a teaching fingerprint in Panel 1.
+        In Panel 1, the classroom pin compares the complete offered and trusted X25519 identity keys. The displayed SHA-256 fingerprints summarize those keys.
       </p>
       <p class="guide-lead">Follow the five panels in order — each shows the real bytes at that step. Bob is offline until the last beat; watch Alice derive a shared secret he can later reconstruct.</p>
 

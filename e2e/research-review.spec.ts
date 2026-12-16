@@ -12,6 +12,8 @@ test('research boundary is visible in the rendered lesson', async ({ page }) => 
   await expect(note).toContainText('affected recipients saw a safety-number-change alert');
   await expect(note).toContainText('in that case still showed a match');
   await expect(note).toContainText('binds a session to an identity');
+  await expect(note).toContainText('the classroom pin compares the complete offered and trusted X25519 identity keys');
+  await expect(note).toContainText('The displayed SHA-256 fingerprints summarize those keys.');
   await expect(note.getByRole('link')).toHaveAttribute('href', /usenixsecurity26\/presentation\/truong$/);
   const scan = await new AxeBuilder({ page }).include('#research-update')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();

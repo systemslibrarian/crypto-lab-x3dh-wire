@@ -250,9 +250,8 @@ export async function buildDemoState(
   const alice = seed?.alice ?? createAliceState();
   const attacker = seed?.attacker ?? createBobState();
 
-  // The independently known Bob key is a teaching fixture for an out-of-band
-  // trusted pin. Hash both complete raw keys; comparing full fingerprints is
-  // equivalent to comparing the keys, subject to SHA-256 collision resistance.
+  // Compare the raw keys against the independently trusted classroom fixture.
+  // Hash both public keys for the displayed fingerprints.
   const pinnedFingerprint = await identityFingerprint(bob.ikB.publicKey);
   const offered = scenario.substituteBundle ? attacker : bob;
   const offeredFingerprint = await identityFingerprint(offered.bundle.ikBPub);
