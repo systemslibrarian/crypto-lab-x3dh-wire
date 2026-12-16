@@ -824,9 +824,32 @@ export async function renderDemo() {
     throw new Error("Missing #app container.");
   }
 
+  let renderGeneration = 0;
+  const showRetry = () => {
+    renderGeneration += 1;
+    app.innerHTML = `
+      <main id="main-content" class="app-shell" aria-labelledby="transcript-error-heading">
+        <section class="panel-card">
+          <h1 id="transcript-error-heading">X3DH</h1>
+          <p role="alert">The transcript could not be prepared. Retry to start with fresh classroom keys.</p>
+          <button id="retry-lesson" type="button">Retry lesson</button>
+        </section>
+      </main>`;
+    const retry = app.querySelector<HTMLButtonElement>("#retry-lesson");
+    retry?.addEventListener("click", () => window.location.reload(), { once: true });
+    retry?.focus();
+  };
+
+  let seed: LabState["seed"];
+  try {
+    seed = { bob: createBobState(), alice: createAliceState(), attacker: createBobState() };
+  } catch {
+    showRetry();
+    return;
+  }
   const state: LabState = {
     scenario: { ...DEFAULT_SCENARIO },
-    seed: { bob: createBobState(), alice: createAliceState(), attacker: createBobState() },
+    seed,
     panelIndex: 0,
     dhView: "alice",
     experimentsUnlocked: false
@@ -838,7 +861,6 @@ export async function renderDemo() {
     seed: LabState["seed"];
     result: ReturnType<typeof buildDemoState>;
   } | undefined;
-  let renderGeneration = 0;
   let aborted = false;
   const showTranscriptStatus = (message: string) => {
     const panel = app.querySelector<HTMLElement>("#panel-host");
@@ -866,7 +888,7 @@ export async function renderDemo() {
     } catch {
       if (generation !== renderGeneration) return;
       transcript = undefined;
-      showTranscriptStatus("The transcript could not be prepared. Regenerate the keys or reload to try again.");
+      showRetry();
       return;
     }
     // An older asynchronous valid run cannot repaint accepted outputs after
@@ -931,7 +953,12 @@ export async function renderDemo() {
     // button reseed the same live crypto so every value on the page recomputes.
     const regenerate = el.closest<HTMLButtonElement>("#lab-regenerate, #commute-regenerate");
     if (regenerate) {
-      state.seed = { bob: createBobState(), alice: createAliceState(), attacker: createBobState() };
+      try {
+        state.seed = { bob: createBobState(), alice: createAliceState(), attacker: createBobState() };
+      } catch {
+        showRetry();
+        return;
+      }
       await rerender({ control: `#${regenerate.id}` });
       return;
     }

@@ -51,8 +51,8 @@ report an integrity issue in historical Signal clients. In the one-to-one case
 they studied, affected recipients saw a safety-number-change alert. Comparing
 the displayed safety numbers still gave matching values in that case. Signal
 patched the reported issue. The result concerns the application's binding of a
-session to an identity. The classical X3DH lesson checks a separately trusted
-fingerprint in its own classroom model.
+session to an identity. The classroom X3DH lesson compares the complete offered
+identity key with the trusted fixture key and displays fingerprints as summaries.
 
 ## How to Run Locally
 
