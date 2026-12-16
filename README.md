@@ -17,7 +17,7 @@ The classroom initial-message header carries the signed prekey ID from the offer
 ## When to Use It
 
 - Use it for asynchronous secure messaging bootstrapping: X3DH is designed so the initiator can derive a shared secret from published prekeys even when the recipient is offline.
-- Use it to study authenticated initial key agreement: signed prekeys bind the setup to an identity key, while an authenticated comparison or trusted pin establishes whose key it is.
+- Use it to study authenticated initial key agreement: signed prekeys bind the setup to an identity key, while an authenticated comparison or trusted pin establishes whose key it is. The lab compares the complete raw X25519 identity keys for its pin verdict and displays their SHA-256 fingerprints for inspection.
 - Use it when your system will transition into a ratchet protocol. In Signal's classical Double Ratchet initialization, Bob starts with the X3DH shared secret as his root key, while Alice combines it with a fresh Diffie–Hellman result to derive her initial root and sending chain keys. See [Double Ratchet §3.3](https://signal.org/docs/specifications/doubleratchet/#initialization).
 - Use it to establish a starting secret only, not as a standalone long-term session protocol: ongoing message security needs a post-handshake ratchet and replay-handling design.
 - Do NOT use it to secure real communications: it is an educational demo — use a vetted library such as [libsignal](https://github.com/signalfoundation/libsignal).

@@ -1,4 +1,4 @@
-import { createPublicKey, hkdfSync, verify } from 'node:crypto';
+import { createHash, createPublicKey, hkdfSync, verify } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -213,4 +213,26 @@ test('Alice’s long-term identity and per-handshake ephemeral key have differen
   await page.locator('#lab-regenerate').click();
   await page.locator('[data-step="1"]').click();
   for (const [index, key] of keys.entries()) await expect(key).not.toHaveAttribute('data-full', initial[index]!);
+});
+
+
+test('the ordinary transcript distinguishes the raw identity pin from its fingerprint', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.locator('#panel-host');
+  const key = panel.getByRole('button', { name: /^IK_B public: public key/ });
+  const raw = Buffer.from((await key.getAttribute('data-full'))!, 'hex');
+  expect(raw).toHaveLength(32);
+  const fingerprint = createHash('sha256').update(raw).digest('hex');
+  await expect(panel.getByRole('group', { name: 'Offered bundle fingerprint' })).toContainText(fingerprint);
+  await expect(panel.getByRole('group', { name: /^Trusted Bob fingerprint/ })).toContainText(fingerprint);
+  await expect(panel.getByRole('group', { name: 'Compare with trusted pin' })).toContainText('match');
+  await expect(panel).toContainText('the pin verdict compares all 32 bytes');
+
+  await page.getByRole('button', { name: /^Panel 4:/ }).press('Enter');
+  const separator = panel.getByRole('button', { name: 'domain separator' });
+  await expect(separator).toHaveAccessibleDescription(/32 bytes of 0xFF for X25519 and 57 bytes for X448/);
+  await expect(separator).toHaveAccessibleDescription(/separates the HKDF input from XEdDSA’s internal hash inputs/);
+  const { violations } = await new AxeBuilder({ page }).include('#panel-host')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
 });

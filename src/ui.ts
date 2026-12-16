@@ -67,7 +67,7 @@ const GLOSSARY: Record<string, string> = {
   "associated data":
     "AD = Encode(IK_A) ‖ Encode(IK_B), which real X3DH supplies to the AEAD to authenticate the two encoded identity keys alongside the initial ciphertext. This demo omits AD — see the note on Panel 5.",
   "domain separator":
-    "The 32 bytes of 0xFF prepended before the DH outputs (57 bytes for X448). The X3DH spec gives its purpose plainly: cryptographic domain separation with XEdDSA, so this KDF input can never be confused with material XEdDSA signs.",
+    "X3DH prefixes the concatenated DH outputs with 32 bytes of 0xFF for X25519 and 57 bytes for X448. This separates the HKDF input from XEdDSA’s internal hash inputs.",
   "info string":
     "X3DH asks each application to choose an ASCII info string. This lab uses 'WhisperText'. HKDF incorporates the string into key derivation so applications can separate their contexts."
 };
@@ -277,9 +277,9 @@ function renderPanel1(data: DemoData): string {
         compare identity-key fingerprints over an authenticated channel. Signal provides safety numbers for this purpose.
       </p>
       <p class="small-note small-note--caution">
-        <strong>Trusted-reference teaching view:</strong> the lab knows Bob's real identity key independently and compares
-        complete SHA-256 fingerprints. Real people must establish the reference through an authenticated channel;
-        this is not Signal's safety-number encoding or a short-authentication-string probability experiment.
+        <strong>Trusted-reference teaching view:</strong> the pin verdict compares all 32 bytes of the offered identity key
+        with Bob’s trusted identity key. The SHA-256 fingerprints above are summaries of those keys. Establish the trusted
+        reference through an authenticated channel. Signal’s safety numbers use a separate encoding.
         ${data.scenario.substituteBundle ? "The valid-signature attack run below deliberately follows the unpinned path to show what a pin check would stop." : ""}
         See <a href="https://signal.org/docs/specifications/x3dh/#authentication" target="_blank" rel="noreferrer">X3DH §4.1</a>
         and <a href="https://signal.org/docs/specifications/x3dh/#identity-binding" target="_blank" rel="noreferrer">§4.8</a>.
