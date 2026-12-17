@@ -757,6 +757,22 @@ async function expectPill(page: Page, text: string, tone: 'ok' | 'bad' | 'note')
 }
 
 /**
+ * The honest-run status strip: signature, trusted-key pin, matching secrets and
+ * Bob's decryption all green, the optional one-time prekey reported as a
+ * neutral note that DH4 was used, and no red pill anywhere.
+ */
+async function expectHonestStatus(page: Page): Promise<void> {
+  await expect(page.locator('.status-pill')).toHaveCount(5);
+  await expect(page.locator('.status-pill.ok')).toHaveCount(4);
+  await expect(page.locator('.status-pill.bad')).toHaveCount(0);
+  for (const text of ['Signature valid', 'Trusted Bob key matches', 'Alice SK = Bob SK', 'Bob decrypted']) {
+    await expectPill(page, text, 'ok');
+  }
+  await expect(page.locator('.status-pill.note')).toHaveCount(1);
+  await expectPill(page, 'One-time prekey used (DH4)', 'note');
+}
+
+/**
  * Drive the lab through the states that render content, scanning each.
  *
  * Six things shape this drive:
@@ -882,9 +898,10 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await page.locator('#unlock-experiments').click();
   await expect(page.locator('#experiments')).toHaveCount(1);
-  await expect(page.locator('.status-pill')).toHaveCount(5);
-  await expect(page.locator('.status-pill.ok')).toHaveCount(5);
-  await scanAt('experiments unlocked — all five status pills green');
+  // Four outcomes are green; the one-time prekey is optional, so its pill is a
+  // neutral note (DH4 used), never a pass/fail verdict. Nothing is red.
+  await expectHonestStatus(page);
+  await scanAt('experiments unlocked — four outcome pills green, the DH4 note present');
 
   // ── Red path 1: tampered SPK signature ──────────────────────────────────
   await setToggle(page, 'tamperSpkSignature', true);
@@ -948,10 +965,10 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('.sk-diff .diff-byte').first()).toBeVisible();
   await scanAt('EK_A corrupted — secrets diverge, the byte diff highlighting every differing pair');
   await gotoPanel(page, 4, /Panel 5/);
-  await expect(page.locator('#panel-host .verdict--bad')).toContainText('authentication failed');
+  await expect(page.locator('#panel-host .verdict--bad')).toContainText('authenticated decryption failed');
   await scanAt("EK_A corrupted — Bob's decrypt fails with a key mismatch");
   await setToggle(page, 'corruptEkA', false);
-  await expect(page.locator('.status-pill.ok')).toHaveCount(5);
+  await expectHonestStatus(page);
 
   // ── Regenerate really regenerates ───────────────────────────────────────
   const fullBefore = await page.locator('.hexchip').first().getAttribute('data-full');
@@ -959,7 +976,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect
     .poll(async () => page.locator('.hexchip').first().getAttribute('data-full'))
     .not.toBe(fullBefore);
-  await expect(page.locator('.status-pill.ok')).toHaveCount(5);
+  await expectHonestStatus(page);
 
   // ── Hover, which persists after a click ─────────────────────────────────
   await page.locator('.step-btn').nth(1).hover();

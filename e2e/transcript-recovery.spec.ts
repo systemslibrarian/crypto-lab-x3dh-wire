@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { settle } from './gate';
 
 test('a temporary startup failure gives keyboard users a way to retry', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
@@ -17,6 +18,9 @@ test('a temporary startup failure gives keyboard users a way to retry', async ({
   await expect(page.getByRole('alert')).toContainText('The transcript could not be prepared');
   await expect(retry).toBeFocused();
   await expect(page.getByRole('navigation', { name: 'Protocol step selector' })).toHaveCount(0);
+  // The retry card fades in with `rise-in`; axe must measure the settled
+  // colours, not a mid-animation blend that exists in no state of the page.
+  await settle(page);
   const checks = await new AxeBuilder({ page }).include('#main-content')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(checks.violations).toEqual([]);
