@@ -441,7 +441,7 @@ function renderCommutativity(data: ProcessedDemoData): string {
       <p class="commute-lead">
         Take one pair — <b>DH2</b>. With matching peer keys, Alice and Bob feed
         <em>opposite</em> inputs into X25519 and get the same 32 bytes. If Alice
-        accepted another identity key, that premise is false. In elliptic-curve notation,
+        uses a different identity key or Bob receives a different ephemeral public key, that premise fails. In elliptic-curve notation,
         both sides obtain the same point because <code class="inline-code">[a]([b]P) = [b]([a]P)</code>.
         X25519 returns its encoded <i>u</i>-coordinate.
       </p>
@@ -485,7 +485,8 @@ function renderPanel3(data: ProcessedDemoData, view: DhView): string {
     <section class="panel-card">
       <h2>Panel 3: ${data.withOpk ? "Four" : "Three"} DH Operations</h2>
       ${renderPrimitiveChips()}
-      <p>${data.withOpk ? "Four" : "Three"} X25519 Diffie-Hellman terms are computed from the two sides' keys. Each line below runs from the real private key one side holds to the offered public key. Toggle the viewpoint to compare Bob's actual private keys with Alice's offered bundle. ${data.scenario.substituteBundle ? "The lines no longer mirror one key pair: the attacker owns the offered keys." : "With the honest bundle, the same pair meets on both sides."}</p>
+      <p>${data.withOpk ? "Four" : "Three"} X25519 Diffie-Hellman terms are computed from the two sides' keys. Each line connects the selected side's private key to the public key it uses. Alice uses keys from the offered bundle. Bob uses keys from the received initial message. ${data.scenario.substituteBundle ? "Alice is using a different bundle from Bob’s." : ""} ${data.scenario.corruptEkA ? "Bob received a different ephemeral public key from the one Alice generated." : ""}</p>
+      <p id="dh-authentication">DH1 and DH2 contribute to mutual authentication together. Establish whose identity keys you are using through a trusted comparison. See <a href="https://signal.org/docs/specifications/x3dh/#sending-the-initial-message">X3DH §3.3</a> and <a href="https://signal.org/docs/specifications/x3dh/#authentication">§4.1</a>.</p>
       <p>The formulas follow the selected viewpoint. The byte chips in the term list show Alice’s measurements in both views. The DH2 comparison labels each side’s measurement separately.</p>
       <div class="view-toggle" role="group" aria-label="Diagram viewpoint">
         <button type="button" class="view-btn ${view === "alice" ? "active" : ""}" data-view="alice" aria-pressed="${view === "alice"}">Alice's view</button>

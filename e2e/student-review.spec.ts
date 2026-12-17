@@ -236,3 +236,22 @@ test('the ordinary transcript distinguishes the raw identity pin from its finger
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
+
+
+test('the DH diagram explains the source of each side’s public inputs', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  await page.locator('[data-step="2"]').click();
+  const panel = page.locator('#panel-host');
+  await expect(panel).toContainText('Alice uses keys from the offered bundle. Bob uses keys from the received initial message.');
+  await expect(panel.locator('#dh-authentication')).toContainText('DH1 and DH2 contribute to mutual authentication together');
+  await expect(panel.locator('#dh-authentication')).toContainText('trusted comparison');
+  const alice = await page.getByRole('region', { name: "Alice's DH2 output, 32 bytes" }).textContent();
+  await expect(page.getByRole('region', { name: "Bob's DH2 output, 32 bytes" })).toHaveText(alice!);
+  await page.getByRole('button', { name: "Bob's view" }).press('Enter');
+  await expect(page.getByRole('button', { name: "Bob's view" })).toBeFocused();
+  await expect(panel).toContainText('Bob receives a different ephemeral public key');
+  const { violations } = await new AxeBuilder({ page }).include('#dh-authentication')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
