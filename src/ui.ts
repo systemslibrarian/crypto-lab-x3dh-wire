@@ -630,7 +630,7 @@ function renderPanel5(data: ProcessedDemoData): string {
         ${kvRow("Header: SPK_B id", `<code>${data.initialMessage.spkId}</code>`)}
         ${data.initialMessage.opkId === null ? "" : kvRow("Header: OPK_B id", `<code>${data.initialMessage.opkId}</code>`)}
         ${kvRow("AES-GCM IV", hexChip(data.initialMessage.iv, "pub", false, "AES-GCM IV", "nonce"))}
-        ${kvRow("First encrypted message", hexChip(data.initialMessage.ciphertext, "pub", false, "Ciphertext", "authenticated ciphertext"))}
+        ${kvRow("First encrypted message: ciphertext and tag", hexChip(data.initialMessage.ciphertext, "pub", false, "Ciphertext", "encrypted message followed by a 16-byte authentication tag"))}
         ${kvRow("Bob decrypts", `<code class="verdict ${ok ? "verdict--ok" : "verdict--bad"}">${ok ? data.decryptedByBob : "✗ authenticated decryption failed"}</code>`)}
         ${data.scenario.substituteBundle ? kvRow("Attacker decrypts (unpinned path)", `<code class="verdict ${data.decryptedByAttacker !== null ? "verdict--bad" : "verdict--ok"}">${data.decryptedByAttacker ?? "✗ authentication failed"}</code>`) : ""}
       </div>

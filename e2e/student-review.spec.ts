@@ -75,9 +75,12 @@ test('student review: a stable transcript, byte labels and keyboard viewpoint', 
 
   await page.locator('[data-step="4"]').click();
   const nonce = page.getByRole('button', { name: /^AES-GCM IV: nonce/ });
-  const ciphertext = page.getByRole('button', { name: /^Ciphertext: authenticated ciphertext/ });
+  const ciphertext = page.getByRole('button', { name: /^Ciphertext: encrypted message followed by a 16-byte authentication tag/ });
   const firstNonce = await nonce.getAttribute('data-full');
   const firstCiphertext = await ciphertext.getAttribute('data-full');
+  const recovered = await page.getByRole('group', { name: 'Bob decrypts' }).locator('code').innerText();
+  expect(firstNonce).toHaveLength(24);
+  expect(firstCiphertext).toHaveLength(2 * (Buffer.byteLength(recovered, 'utf8') + 16));
   await expect(page.locator('#panel-host')).toContainText('abbreviated teaching view');
   await expect(page.getByRole('group', { name: 'Header: OPK_B id' })).toBeVisible();
 
