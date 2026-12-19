@@ -253,7 +253,10 @@ test('the DH diagram explains the source of each side’s public inputs', async 
   await expect(page.getByRole('region', { name: "Bob's DH2 output, 32 bytes" })).toHaveText(alice!);
   await page.getByRole('button', { name: "Bob's view" }).press('Enter');
   await expect(page.getByRole('button', { name: "Bob's view" })).toBeFocused();
-  await expect(panel).toContainText('Bob receives a different ephemeral public key');
+  const comparison = panel.locator('.commute');
+  await expect(comparison).toContainText('Alice pairs her ephemeral private key with Bob’s identity public key.');
+  await expect(comparison).toContainText('Bob pairs his identity private key with Alice’s ephemeral public key.');
+  await expect(comparison).toContainText('Alice’s long-term identity key enters at DH1.');
   const { violations } = await new AxeBuilder({ page }).include('#dh-authentication')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);

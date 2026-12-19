@@ -440,9 +440,12 @@ function renderCommutativity(data: ProcessedDemoData): string {
       <h3 id="commute-heading" class="commute-h">When do two different computations agree?</h3>
       <p class="commute-lead">
         Take one pair — <b>DH2</b>. With matching peer keys, Alice and Bob feed
-        <em>opposite</em> inputs into X25519 and get the same 32 bytes. If Alice
-        uses a different identity key or Bob receives a different ephemeral public key, that premise fails. In elliptic-curve notation,
-        both sides obtain the same point because <code class="inline-code">[a]([b]P) = [b]([a]P)</code>.
+        <em>opposite</em> inputs into X25519 and get the same 32 bytes.
+        Alice pairs her ephemeral private key with Bob’s identity public key.
+        Bob pairs his identity private key with Alice’s ephemeral public key.
+        Alice’s long-term identity key enters at DH1.
+        If either public key differs from the one its owner generated for this pair, the inputs no longer correspond.
+        In elliptic-curve notation, both sides obtain the same point because <code class="inline-code">[a]([b]P) = [b]([a]P)</code>.
         X25519 returns its encoded <i>u</i>-coordinate.
       </p>
       <div class="commute-grid">
