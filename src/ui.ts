@@ -788,7 +788,7 @@ function renderAppShell(data: DemoData, state: LabState): string {
         }).join("")}
       </nav>
 
-      <section id="panel-host" tabindex="-1" aria-live="polite" aria-atomic="true" role="region" aria-label="Step ${panelIndex + 1} of ${PANEL_LABELS.length}: ${PANEL_LABELS[panelIndex]}">${renderPanel(data, state)}</section>
+      <section id="panel-host" tabindex="-1" role="region" aria-label="Step ${panelIndex + 1} of ${PANEL_LABELS.length}: ${PANEL_LABELS[panelIndex]}">${renderPanel(data, state)}</section>
 
       <div class="walkthrough-controls" role="group" aria-label="Panel navigation">
         <button id="prev-panel" type="button" aria-label="Previous panel" ${panelIndex === 0 ? "disabled" : ""}>Previous</button>
@@ -824,13 +824,15 @@ function wireHexChips() {
 // ── Main controller: re-render on every interaction ──────────────────────
 export async function renderDemo() {
   const app = document.querySelector<HTMLDivElement>("#app");
-  if (!app) {
-    throw new Error("Missing #app container.");
+  const progress = document.querySelector<HTMLElement>("#transcript-progress");
+  if (!app || !progress) {
+    throw new Error("Missing X3DH lesson container or transcript status.");
   }
 
   let renderGeneration = 0;
   const showRetry = () => {
     renderGeneration += 1;
+    progress.textContent = "";
     app.innerHTML = `
       <main id="main-content" class="app-shell" aria-labelledby="transcript-error-heading">
         <section class="panel-card">
@@ -867,6 +869,7 @@ export async function renderDemo() {
   } | undefined;
   let aborted = false;
   const showTranscriptStatus = (message: string) => {
+    progress.textContent = message;
     const panel = app.querySelector<HTMLElement>("#panel-host");
     if (panel) {
       panel.textContent = message;
@@ -898,6 +901,7 @@ export async function renderDemo() {
     // An older asynchronous valid run cannot repaint accepted outputs after
     // a newer signed-prekey rejection (or other scenario change).
     if (generation !== renderGeneration) return;
+    progress.textContent = "";
     aborted = data.status === "aborted";
     if (aborted) state.panelIndex = 0;
     app.innerHTML = renderAppShell(data, state);

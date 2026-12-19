@@ -68,6 +68,8 @@ test('student review: a stable transcript, byte labels and keyboard viewpoint', 
   await page.keyboard.press('Enter');
   await expect(bob).toBeFocused();
   await expect(bob).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#panel-host')).not.toHaveAttribute('aria-live', /.+/);
+  await expect(page.locator('#panel-host')).not.toHaveAttribute('aria-atomic', /.+/);
   await expect(page.locator('#panel-host')).toContainText('byte chips in the term list show Alice’s measurements in both views');
   await expect(page.locator('#panel-host')).toContainText('X25519 returns its encoded u-coordinate.');
   await expect(page.getByRole('heading', { name: 'DH1 = DH(SPK_B, IK_A)' })).toBeVisible();

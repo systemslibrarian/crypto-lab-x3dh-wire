@@ -7,6 +7,7 @@ test('a new X3DH transcript retires the earlier decrypted-message evidence immed
   await page.locator('[data-step="4"]').click();
   await page.locator('#unlock-experiments').click();
   const panel = page.locator('#panel-host');
+  const progress = page.getByRole('status', { name: 'Transcript progress' });
   const strip = page.getByRole('status', { name: 'Live handshake status' });
   const toggle = page.locator('[data-scenario="dropOpk"]');
   await expect(strip).toContainText('Bob decrypted');
@@ -30,6 +31,7 @@ test('a new X3DH transcript retires the earlier decrypted-message evidence immed
   await toggle.click();
   await expect(page.locator('#finish-transcript')).toBeAttached();
   await expect.soft(panel).toContainText('Preparing the new transcript', { timeout: 750 });
+  await expect(progress).toHaveText('Preparing the new transcript…');
   await expect.soft(strip).not.toContainText('Bob decrypted', { timeout: 750 });
   await expect.soft(panel.getByRole('group', { name: 'Header: OPK_B id' })).toHaveCount(0, { timeout: 750 });
   await page.locator('#finish-transcript').evaluate((button: HTMLElement) => {
@@ -39,6 +41,7 @@ test('a new X3DH transcript retires the earlier decrypted-message evidence immed
 
   await expect(strip).toContainText('No one-time prekey (DH4 omitted)');
   await expect(strip).toContainText('Bob decrypted');
+  await expect(progress).toBeEmpty();
   await expect(panel.getByRole('group', { name: 'Header: OPK_B id' })).toHaveCount(0);
   await expect(toggle).toBeFocused();
   const axe = await new AxeBuilder({ page }).include('#panel-host')
