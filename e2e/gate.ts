@@ -648,7 +648,11 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // into a named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  // Only in the page itself. The Challenge runs student code in a sandboxed frame. That
+  // frame has no storage, so this line would throw there and look like an error of the page.
+  await page.addInitScript((t) => {
+    if (window === window.top) localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -1000,4 +1004,18 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
     'Tab from the freshly focused panel host must land on a control inside the live panel'
   ).toBe(true);
   await scanAt('keyboard focus ring on the first control inside the live panel');
+
+  // ── The Challenge ───────────────────────────────────────────────────────
+  // Every folded part open, once with a finished batch and once with a run
+  // that stopped on an error.
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('the Challenge with a finished batch, every folded part open');
+  await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('the Challenge with a run that stopped on an error');
 }

@@ -6,7 +6,7 @@
 
 ## What It Is
 
-This browser lab teaches the Extended Triple Diffie-Hellman (X3DH) handshake. It computes real X25519 Diffie-Hellman operations, HKDF-SHA-256, and XEdDSA signatures on signed prekeys. The signature binds a prekey to the **identity key in the offered bundle**. Alice must independently verify that the key belongs to Bob. The exhibit signs the 32 raw bytes of the X25519 public prekey. Signal X3DH §3.2 signs the application's `Encode(SPK_B)`, and §2.1 recommends adding a one-byte curve identifier before the raw public-key bytes. Signer and verifier must agree on the encoding. The five-panel walkthrough demonstrates asynchronous setup while Bob is offline. In X3DH, Alice uses her existing long-term identity key and generates a fresh ephemeral key after checking the offered bundle. The browser generates both example keys up front and holds them fixed when the learner changes a scenario. “Regenerate all keys” starts a new fixture. A new whole-bundle substitution experiment shows a valid signed-prekey signature beside a mismatch against an independently trusted Bob identity fingerprint. The deliberately unpinned continuation lets the attacker derive Alice's key and decrypt her first message while Bob cannot. This distinguishes cryptographic bundle consistency from authentication of its owner.
+This browser lab teaches the Extended Triple Diffie-Hellman (X3DH) handshake. It computes real X25519 Diffie-Hellman operations, HKDF-SHA-256, and XEdDSA signatures on signed prekeys. The signature binds a prekey to the **identity key in the offered bundle**. Alice must independently verify that the key belongs to Bob. The exhibit signs the 32 raw bytes of the X25519 public prekey. Signal X3DH §3.2 signs the application's `Encode(SPK_B)`, and §2.1 recommends adding a one-byte curve identifier before the raw public-key bytes. Signer and verifier must agree on the encoding. The five-panel walkthrough demonstrates asynchronous setup while Bob is offline. In X3DH, Alice uses her existing long-term identity key and generates a fresh ephemeral key after checking the offered bundle. The browser generates both example keys up front and holds them fixed when the learner changes a scenario. “Regenerate all keys” starts a new fixture. A new whole-bundle substitution experiment shows a valid signed-prekey signature beside a mismatch against an independently trusted Bob identity fingerprint. The deliberately unpinned continuation lets the attacker derive Alice's key and decrypt her first message while Bob cannot. This distinguishes cryptographic bundle consistency from authentication of its owner. In the **Challenge** at the end of the page, students write the whole-bundle attack themselves in Python and measure how often it works.
 
 ### Reading the key schedule and the first message
 
@@ -27,6 +27,43 @@ The classroom initial-message header carries the signed prekey ID from the offer
 **[systemslibrarian.github.io/crypto-lab-x3dh-wire](https://systemslibrarian.github.io/crypto-lab-x3dh-wire/)**
 
 The lab opens with a "who holds what" view, then steps through bundle publication, Alice's initiation, three DH operations plus an optional fourth when a one-time prekey is present, key derivation, and the first encrypted message. Opening the final panel makes the optional experiments available. If you jump ahead, you can return to the earlier panels to see the derivation. Panel 3 distinguishes the public keys Alice takes from the offered bundle from the public keys Bob receives in the initial message. DH1 and DH2 together contribute to mutual authentication, which still requires trusted identity keys. Panel 1 displays complete SHA-256 fingerprints of Bob's independently trusted identity key and the identity key in the offered bundle, plus a separate signed-prekey signature verdict. The six controls regenerate keys, tamper a signature, replace one prekey, replace the whole bundle, omit a one-time prekey, or corrupt Alice's ephemeral public key. The whole-bundle case has a valid signature but a failed pin: the safe, pinned path would abort, while the explicitly unpinned teaching continuation shows actual key derivation and AES-GCM decryption by the attacker. A full fingerprint is used only as a comparison aid. This lab does not implement Signal's safety-number encoding, a short authentication string, or actual human identity verification; the trusted reference is supplied by the teaching fixture.
+
+## Challenge: Replace the Bundle in Python
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-x3dh-wire/#challenge) lets
+students write and run Python in the page. It has one exercise at intermediate level: the attack
+that the experiment "Replace whole bundle" shows. The program plays the server that keeps Bob's
+prekey bundle, and Alice asks for the bundle while Bob is offline.
+
+- **What the program receives:** Bob's bundle (`IK_B`, `SPK_B`, `OPK_B` and the signature), and
+  methods that make a key pair, sign with a given private key, compute a DH value, derive `SK` and
+  decrypt.
+- **What it must return:** the first message that Alice writes, as bytes.
+
+Every game makes new keys for Alice and Bob and a new message. The program can give Alice one bundle
+per game. A game is won only when all of these are true:
+
+1. Alice accepts the bundle. She checks the signature with the `IK_B` in the same bundle, but she
+   does not compare `IK_B` with a copy she trusts.
+2. The program returns exactly the message she wrote.
+3. An Alice who compares `IK_B` with a copy she trusts refuses the same bundle.
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. The
+worked solution wins every game. The starter wins none. The solution also wins none when it keeps
+Bob's own `IK_B` in the bundle, because then Alice refuses the signature. The message holds 64 random
+bits, so a program that only guesses wins with a chance of at most 1 in 2^64 per game. An exception,
+a wrong return type or a timeout stops the run as an error and is never counted as a win. The result
+is about this lab's X3DH model, not about a real messenger.
+
+Alice's keys, the signature check, the DH values, HKDF and AES-GCM come from `src/x3dh.ts` and
+`src/xeddsa.ts`, the same code that the exhibits use. The rules of the game are in
+`src/challenge/replace-bundle.ts`. Python runs in the browser with Pyodide, which is served from this
+site and is loaded only after the first run. This Python has no X25519 and no AES, so the game offers
+them as free methods. Those methods use only the values that the program passes in.
+
+**Python kit.** The panel links to `x3dh-wire-python-kit.zip`, which plays the same game on your own
+computer. It needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/), with
+its own [README](python/README.md).
 
 ## What Can Go Wrong
 
@@ -73,9 +110,24 @@ npm run dev
 ## Tests and Verification
 
 ```bash
-npm run typecheck   # strict TypeScript, no emit
-npm test            # Vitest suite
+npm run typecheck                 # strict TypeScript, no emit
+npm test                          # unit tests and the Python kit tests
+npm run build                     # type check and production build
+npm run test:a11y                 # browser and accessibility tests on that build
+npm run test:challenge-mutations  # proves that the Challenge tests notice a broken rule
 ```
+
+- **64 unit tests**, 12 of them for the Challenge.
+- **15 tests for the Python kit**, which has its own separate Python version of the game.
+- **42 browser tests**, 16 of them for the Challenge. They run real Python in the page, and they check
+  the panel after a finished run and after an error for accessibility problems.
+- **46 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one changes the
+  production build and makes a named test fail. The measured hashes are in
+  `mutation-evidence-challenge.json`.
+
+`python/fixtures/replace-bundle.json` holds keys, signatures, DH values, `SK` and ciphertexts that the
+page and the kit must both reproduce. They were made with the Python `cryptography` package, not with
+this lab's code, and the file includes published values from RFC 7748, RFC 8032, RFC 5869 and NIST.
 
 The cryptography is checked against known-answer test vectors and protocol invariants, not just exercised:
 

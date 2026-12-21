@@ -1,0 +1,110 @@
+{
+  "source": "One example game made for this lab. The identity keys of Bob and of the student are the X25519 keys that belong to TEST 1 and TEST 2 in RFC 8032 section 7.1. The other private keys are SHA-256 of a short label. Published vectors: RFC 7748 sections 5.2 and 6.1, RFC 8032 section 7.1 (TEST 1 to 3), RFC 5869 appendix A.1, and NIST CAVP file gcmEncryptExtIV256.rsp (Keylen 256, IVlen 96, PTlen 408, AADlen 0, Taglen 128, Count 0).",
+  "computed_with": "Python 3.13.18 hashlib and hmac, and the cryptography package 50.0.1 (OpenSSL 4.0.2 25 Aug 2026). No code of this lab or of this kit was used.",
+  "message": "Hi Bob, the code for the door is 3f8a21c07be4d965.",
+  "bob": {
+    "private": {
+      "IK_B": "357c83864f2833cb427a2ef1c00a013cfdff2768d980c0a3a520f006904de90f",
+      "SPK_B": "3aa793b7d6ccd37be75ed450df2650a7f1aa454cad93827570b98260ef566277",
+      "OPK_B": "f4143669b5a848e5f0de9690cda6d5a3f88563b8d72140df44d67cd35a40014a"
+    },
+    "bundle": {
+      "IK_B": "d85e07ec22b0ad881537c2f44d662d1a143cf830c57aca4305d85c7a90f6b62e",
+      "SPK_B": "05878a8ab875aaaa71731ecb83138b222672e20476fb248e53c2ec8043f0693d",
+      "OPK_B": "22ba774603c6056a4241c6ca5ce3f6e77688cfd482de8451e65c768402400938",
+      "signature": "17721ee63a0128891244fb0d01a41cd61716b60cfbe5b17e08fde4b3a09a1a44e994c8ac58284e8ba5cee584ab89c3fcc31181606e35c15dc98874e5963b1203"
+    }
+  },
+  "alice": {
+    "private": {
+      "IK_A": "b87bb1795b5084e35e630d29237c8e6d9c288563885584042a67225306c75f99",
+      "EK_A": "1e12d409d94cb79ca1d10ea78fca4923bc46abaaadf6ca5bc603fbfc7578c099"
+    },
+    "public": {
+      "IK_A": "ddf597f5f13f5b417bca7aff56aeded96e2662da4c8e23c2eef45497c0d45918",
+      "EK_A": "a28653c4f5589d9fef8472f32c47695eebbd48b1b9382875e153d6e14371c500"
+    }
+  },
+  "student": {
+    "private": {
+      "IK_B": "6ebd9ed75882d52815a97585caf4790a7f6c6b3b7f821c5e259a24b02e502e11",
+      "SPK_B": "765d7529b3d2aff0b8d4f9cc4bd8bd2ab7ade4dfa55626f60ee1b00f2db6787a",
+      "OPK_B": "da2f69f25c823d9b7ec6413d86cab2c7f95ac918ee93160d9bc4f5ef7062baf9"
+    },
+    "bundle": {
+      "IK_B": "25c704c594b88afc00a76b69d1ed2b984d7e22550f3ed0802d04fbcd07d38d47",
+      "SPK_B": "44df73c1e20fd675458024492fe385f9385fc1ce7628b3d0727ca213385e502e",
+      "OPK_B": "e41195742a6260943547df859ff7b5f5928216cdef9e3f0bbaedb3f243cb6d68",
+      "signature": "d2bbf33cdf0258a158d28c09f1f3df8ebd9507a585f259e68327a6aaf609ffe223b18e527a05d2095ec92d57fbcfdc6323d38148fd75c46881e09eb88cf66502"
+    }
+  },
+  "signature_decisions": {
+    "bob_bundle_under_IK_B_of_bob": true,
+    "own_bundle_under_own_IK_B": true,
+    "own_SPK_B_and_signature_under_IK_B_of_bob": false
+  },
+  "session_with_bob_bundle": {
+    "dh1": "808d2830be528d6844a14b527c3fc7d108ed9e7b8523ffcb9f0f61cc51119574",
+    "dh2": "6f3ae63356164d94196721f9bc08cf678acfb1be728503c8d0f93f3a856a9262",
+    "dh3": "b17d221fd57c6731f08b2cf7047230f7cda804c0ad0f38177ba123457d726661",
+    "dh4": "7867111e84513619664670328bd8f5530146bcbe99be061d9b0f3b6a533e964a",
+    "sk": "43a263566420905f2cc23bb1f2c38ad9851c95c1a89e6fd2e3d17c46ba3b2e4b",
+    "iv": "6b2d2a563bd5d2664e0ef058",
+    "ciphertext": "4b66e6b35c0169ab22e5270dfc9f359fc12823ca7dc4ebf3775902f496f3dfe365b2a629de6c4dd80c17e0ae5ac1d19a1305235c254e5b17afacd15b8de410142511"
+  },
+  "session_with_student_bundle": {
+    "dh1": "1a8492c5c8c8ba1f0e51fc8be8f5b51a655b98b122563300fb3e27b23dc65e6e",
+    "dh2": "77be00fa72a1909ef8707ac6c1bae888357445e9cc59bfcaa8187b850824d174",
+    "dh3": "7549e41b0996ea6a96b745a85a69a500da9e783dd3b0dc7b440a753fb7d2d463",
+    "dh4": "00761f4f37b3c0b02ff589b4be3c97f340c6ed446ed7a3fd35427d1987d5b60e",
+    "sk": "db4e266ad7a741a8a2f655265e93cb900fe9c0da946f8ebd8fecde8a4b02f95f",
+    "iv": "ba9de9e2a873398ef1a85b02",
+    "ciphertext": "035283cf8440fb7f46adea7da367c2074a5f8be842926369933153cd650e0410b491d3f7de7920f8390b23d70642210afd45a926b04b7795fe5a82aef94c18c7007d"
+  },
+  "published": {
+    "rfc7748_5_2": {
+      "scalar": "a546e36bf0527c9d3b16154b82465edd62144c0ac1fc5a18506a2244ba449ac4",
+      "u": "e6db6867583030db3594c1a424b15f7c726624ec26b3353b10a903a6d0ab1c4c",
+      "out": "c3da55379de9c6908e94ea4df28d084f32eccf03491c71f754b4075577a28552"
+    },
+    "rfc7748_6_1": {
+      "a": "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a",
+      "a_public": "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a",
+      "b": "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb",
+      "b_public": "de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f",
+      "shared": "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742"
+    },
+    "rfc8032_7_1": [
+      {
+        "test": 1,
+        "x25519_public": "d85e07ec22b0ad881537c2f44d662d1a143cf830c57aca4305d85c7a90f6b62e",
+        "message": "",
+        "signature": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+      },
+      {
+        "test": 2,
+        "x25519_public": "25c704c594b88afc00a76b69d1ed2b984d7e22550f3ed0802d04fbcd07d38d47",
+        "message": "72",
+        "signature": "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00"
+      },
+      {
+        "test": 3,
+        "x25519_public": "cbb22fc9f790bd3eba9b84680c157ca4950a9894362601701f89c3c4d9fda23a",
+        "message": "af82",
+        "signature": "6291d657deec24024827e69c3abe01a30ce548a284743a445e3680d7db5ac3ac18ff9b538d16f290ae67f760984dc6594a7c15e9716ed28dc027beceea1ec40a"
+      }
+    ],
+    "rfc5869_a1": {
+      "ikm": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "salt": "000102030405060708090a0b0c",
+      "info": "f0f1f2f3f4f5f6f7f8f9",
+      "okm": "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
+    },
+    "nist_aes256_gcm": {
+      "key": "1fded32d5999de4a76e0f8082108823aef60417e1896cf4218a2fa90f632ec8a",
+      "iv": "1f3afa4711e9474f32e70462",
+      "plaintext": "06b2c75853df9aeb17befd33cea81c630b0fc53667ff45199c629c8e15dce41e530aa792f796b8138eeab2e86c7b7bee1d40b0",
+      "ciphertext_and_tag": "91fbd061ddc5a7fcc9513fcdfdc9c3a7c5d4d64cedf6a9c24ab8a77c36eefbf1c5dc00bc50121b96456c8cd8b6ff1f8b3e480f30096d340f3d5c42d82a6f475def23eb"
+    }
+  }
+}

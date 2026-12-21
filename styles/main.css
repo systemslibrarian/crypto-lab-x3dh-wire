@@ -1143,6 +1143,62 @@ footer a {
   text-underline-offset: 0.15em;
 }
 
+/* ── Student Challenge (the shared panel brings its own stylesheet) ── */
+.app-shell > .challenge-callout {
+  margin: 0;
+  background: color-mix(in oklab, var(--accent) 12%, var(--bg));
+}
+.challenge-callout a { font-weight: 700; }
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent);
+  --student-accent-ink: var(--bg);
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--bg-alt);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-soft);
+  --student-surface-3: var(--surface-soft);
+  --student-border: var(--border);
+  --student-border-strong: var(--control-border);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: var(--bg-alt);
+  --student-ok: var(--ok);
+  --student-ok-bg: color-mix(in oklab, var(--ok) 12%, var(--bg));
+  --student-ok-ink: var(--ok-ink);
+  --student-warning: var(--accent-2);
+  --student-warning-bg: color-mix(in oklab, var(--accent-2) 12%, var(--bg));
+  --student-alarm: var(--bad);
+  --student-alarm-bg: color-mix(in oklab, var(--bad) 12%, var(--bg));
+  --student-alarm-ink: var(--bad-ink);
+  --student-mono: "IBM Plex Mono", "Fira Code", monospace;
+  --student-display: "Space Grotesk", "Segoe UI", sans-serif;
+  width: calc(100% - 2rem);
+  max-width: 1064px;
+  margin: 0 auto 1.5rem;
+  padding: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  scroll-margin-top: 5rem;
+}
+/* On this page a <code> is a block of its own. Inside the panel it is a part of a sentence. */
+#challenge code {
+  display: inline;
+  margin-top: 0;
+  word-break: normal;
+  color: inherit;
+  font-size: inherit;
+}
+#challenge :is(li, .field-hint) > code {
+  padding: 0 0.25rem;
+  border-radius: 0.3rem;
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
 #further-reading, #further-reading * { box-sizing: border-box; }
 #further-reading {
   width: calc(100% - 2rem);

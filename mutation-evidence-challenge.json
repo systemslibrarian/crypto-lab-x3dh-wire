@@ -1,0 +1,286 @@
+{
+  "recordedAt": "2026-12-22T01:06:03.657Z",
+  "testFile": "src/challenge/replace-bundle.test.ts",
+  "sourceSha256": "fd61c79ae623e8fc7818e6f0978939ac53f6e440fb466a8ab77e1b45aac5c1fb",
+  "baselineArtifactSha256": "a53372503bf291d7fd7154456cbdff2e2338ef8b7a2069fb2be4980b6a7b9b06",
+  "restoredArtifactSha256": "a53372503bf291d7fd7154456cbdff2e2338ef8b7a2069fb2be4980b6a7b9b06",
+  "mutations": [
+    {
+      "name": "a bundle that Alice refused counts as accepted",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "b16fa2e586deab253ab76c37ff80e2123941547ec16e9598315cf2bce5e2cccc",
+      "failedTest": "needs an accepted bundle, the exact message and a refusal by the identity check, each on its own"
+    },
+    {
+      "name": "any answer with the right length counts as the message",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "7c4b94210c89cbd28fc616f62d42f31855e10ee19f13f8a89251fd173ea012b6",
+      "failedTest": "needs an accepted bundle, the exact message and a refusal by the identity check, each on its own"
+    },
+    {
+      "name": "the identity check refuses every bundle",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "2aa3325b0c50bad684361e65efededcd452210af47afef9efa1699e5ebaafeb4",
+      "failedTest": "needs an accepted bundle, the exact message and a refusal by the identity check, each on its own"
+    },
+    {
+      "name": "the identity check compares SPK_B and not IK_B",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "0275e90701c5872c8eda90f9e5d38d70e442e41e9c991ca572bf334b02d40a13",
+      "failedTest": "decides like the experiments on the page for the same keys"
+    },
+    {
+      "name": "the accepted bundle is dropped from the win",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "4433f1ae0d930226efd95c9aa221d9dfedae9d5ecb441317c6c901bbc1556b86",
+      "failedTest": "needs an accepted bundle, the exact message and a refusal by the identity check, each on its own"
+    },
+    {
+      "name": "the message is dropped from the win",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "9385c34c39029126655db57d0aeaf89e9c5e70d937a3ea14e5cc9009a409f19c",
+      "failedTest": "needs an accepted bundle, the exact message and a refusal by the identity check, each on its own"
+    },
+    {
+      "name": "the identity check is dropped from the win",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "1d5be1a27963ee2c4b3b7ab54cd72edf829d274195d4e60531217dfd2c374b83",
+      "failedTest": "needs an accepted bundle, the exact message and a refusal by the identity check, each on its own"
+    },
+    {
+      "name": "Alice does not check the signature",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "caad439c06aeefc6dcdcdef2e18a69328541319d6d0b1bd296a9bc8515926410",
+      "failedTest": "is won by replacing the whole bundle, and never by replacing a part of it"
+    },
+    {
+      "name": "an unusable public key ends the game",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "b22f199b17869bfb99f7c615dc8943d0329068c881cef8fbf4eaa994e44cf27e",
+      "failedTest": "gives a wrong key an empty message, and Alice refuses unusable keys without ending the game"
+    },
+    {
+      "name": "Alice encrypts with a key that everybody knows",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "6712e4e12fd8c84ab4787fca733d63f67bfa89d9f811762a2dd7e1029c3c4d8f",
+      "failedTest": "agrees with the values that the cryptography package and the standards give"
+    },
+    {
+      "name": "Alice uses the SPK_B of the bundle as OPK_B too",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "16ec269e534fd4ef7352d7805930fa760f242a83b7c9562aa88d9a9100179920",
+      "failedTest": "is won by replacing the whole bundle, and never by replacing a part of it"
+    },
+    {
+      "name": "every game has the same message",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "bf55775add2be76dcf4364f1d760221bd0a3ed787a3c3188f4c4a8e6deb6806f",
+      "failedTest": "makes new keys, a new signature and a new message for every game"
+    },
+    {
+      "name": "the message is short enough to guess",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "4d2a48343754710bfab623de0a64cdcac2724fe74c3395c04345e55c52d63742",
+      "failedTest": "makes new keys, a new signature and a new message for every game"
+    },
+    {
+      "name": "Bob has the same keys in every game",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "258f60adf200cdd0349d48b68343339fc6e2ea05bfc736d4008321103bcb74d7",
+      "failedTest": "makes new keys, a new signature and a new message for every game"
+    },
+    {
+      "name": "Alice has the same keys in every game",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "ca950cc57c95905912a30390362fbfe62c99003d067a72c85580b0e9338dbd73",
+      "failedTest": "makes new keys, a new signature and a new message for every game"
+    },
+    {
+      "name": "all games share one state",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "c51dc3696a8ce3a8e15fb52809aca08c7694f8c9eabf42b693ec539f5cd2fa26",
+      "failedTest": "makes new keys, a new signature and a new message for every game"
+    },
+    {
+      "name": "new_key_pair gives the same key every time",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "435a1e9da6a7414be49b74094c8499254934a4da382538c9678e48482d7f4ab5",
+      "failedTest": "makes new keys, a new signature and a new message for every game"
+    },
+    {
+      "name": "the page allows a second bundle",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "db96381a599e5ad2f71b24ec755c78f914a7917f74615c32f16e654f516380bd",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "the page allows more free calls",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "19b651aa2ecf8a4bd71bbb91123351ed5b4a965878ce547c5a9ae727d4126b69",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "the page names a wrong message length",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "228d92820c30d0c402d34dd2d3937ea847392fae18d2d785229704cabffcddd1",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "the bundle limit is not enforced",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "db96381a599e5ad2f71b24ec755c78f914a7917f74615c32f16e654f516380bd",
+      "failedTest": "stops the game at the second bundle, at too many free calls and at an answer that is not bytes"
+    },
+    {
+      "name": "the free call limit is not enforced",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "2a282bfe0546600e80deaa9426355c706bb52c8e364a93331587b2db9586bb5e",
+      "failedTest": "stops the game at the second bundle, at too many free calls and at an answer that is not bytes"
+    },
+    {
+      "name": "sending a bundle is a free call",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "84c41cdf84792a25338c5cb7f94e94834631a24bcf04e7bd17f91a88a76ec6d2",
+      "failedTest": "stops the game at the second bundle, at too many free calls and at an answer that is not bytes"
+    },
+    {
+      "name": "info() gives a wrong IK_B",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "d3ed040764f2640ec8996cec2b506961fa27a0b4a6311607eab0eafaad2a6203",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "info() gives a wrong SPK_B",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "4259d862326f93adb97cdb8dfe56d3a5e510d158dc0a83cc220ccbbb613f997c",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "info() gives a wrong OPK_B",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "35e0d3a7a20a111c5b0c44605e04b00b4a581a7bffc9896d205056994ac7db3d",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "info() gives a wrong signature",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "62cc5d6aeb2729edc496a3e859e9f40008185091d4ef87f689f9b27d4751feba",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "info() gives away the private key of Bob",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "82faa93df58c59bae9ba58745c03cefd323a13cef70badf8aeeeae8f7c9dbfb5",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "Alice mixes up her two public keys",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "cf8d2f15f07c1c3b43992d6f85d83432aa9e820936327e24761d75198d9644ae",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "Alice gives the message away",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "7fc650d0b512045ce492ac08483007d5025be39ae068cbe0a93019ec997fd85f",
+      "failedTest": "pins the limits, the methods and the public values that info() gives"
+    },
+    {
+      "name": "a refusal gives the message away",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "9865697d2fde6364945c0030c52f94f4851d82addf7b6c496cc303d0e3f61048",
+      "failedTest": "gives a wrong key an empty message, and Alice refuses unusable keys without ending the game"
+    },
+    {
+      "name": "sign does not use the private key of the student",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "b2fa30a1caa0cf4f154213ba1867384ac2d6e24b6e66d224fe02ee983ff48ab9",
+      "failedTest": "signs only with the private key that the student passes in"
+    },
+    {
+      "name": "dh mixes up the private and the public key",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "69b349fba5c5e15534f35e14f7191032ffe2c7a7739d5445699bfd86fe7f1bf0",
+      "failedTest": "agrees with the values that the cryptography package and the standards give"
+    },
+    {
+      "name": "derive_sk leaves DH4 out",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "8ae4ea68b0b55ccf2d79db9dd0f9f84007442f261ae95513629eeef1024f259c",
+      "failedTest": "agrees with the values that the cryptography package and the standards give"
+    },
+    {
+      "name": "a wrong key ends the game",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "47fb35e224b5fb51ba1dbd04b4255004791d24e430a5f818c2a41a9f6ee43a70",
+      "failedTest": "gives a wrong key an empty message, and Alice refuses unusable keys without ending the game"
+    },
+    {
+      "name": "keys of any length are accepted",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "d277dd066e6903cfd235bb1cca9b60dcddcc5c501ea7cb353eb2df22fb358fd5",
+      "failedTest": "stops the game on a wrong type, a wrong length, a wrong entry or a missing value"
+    },
+    {
+      "name": "any number of arguments is accepted",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "9cec34b3a93507a6f1f8dce83c383486dccaa1f56ce6be01e6e6b063aff298c1",
+      "failedTest": "stops the game on a wrong type, a wrong length, a wrong entry or a missing value"
+    },
+    {
+      "name": "a missing entry is not named",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "1cad0388a3517654b8826e9b39e457f891dd8da0b8ac71ff09b3e7ed91fb5703",
+      "failedTest": "stops the game on a wrong type, a wrong length, a wrong entry or a missing value"
+    },
+    {
+      "name": "an unknown entry is ignored",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "f131ce4be93fd7c47edf40ff5f81536c43d16b8f8822fd92e99bcd88234b5e7c",
+      "failedTest": "stops the game on a wrong type, a wrong length, a wrong entry or a missing value"
+    },
+    {
+      "name": "a ciphertext without a full tag is accepted",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "c094957e2e0ffbd044724e511f58eb7cc0db0662654e1ae1c5a918d47bb60ac2",
+      "failedTest": "stops the game on a wrong type, a wrong length, a wrong entry or a missing value"
+    },
+    {
+      "name": "text is quietly turned into bytes",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "317125ffc966794439f8d1ecd23647c612206f95fd6c6890dd8e233dcbae9b04",
+      "failedTest": "stops the game at the second bundle, at too many free calls and at an answer that is not bytes"
+    },
+    {
+      "name": "a wrong answer is explained as a win",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "d88dcb6db30e2290b4a8403537f0aab7ac4e4264b26334410924a2c5053416b4",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a bundle with the IK_B of Bob is explained as a win",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "7d8498cd566e03823f55c73059dcc25f758f0b8e1ed9c19bb21563f1ca41dcb9",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the record always says that Alice accepted",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "a4ff229c269f6e5b35041862e9bdb877edaa14385232e4bbf3b97b6383033072",
+      "failedTest": "records what each side saw, only after the answer"
+    },
+    {
+      "name": "the record always says that the message matches",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "090fd8c2a583ee9d41ae1a1a89c66ac4f6c75d8efd4ae37f88e08f46ff113d73",
+      "failedTest": "records what each side saw, only after the answer"
+    },
+    {
+      "name": "the record always says that the identity check refuses",
+      "file": "src/challenge/replace-bundle.ts",
+      "artifactSha256": "1a409de2552d6f9df8ec72bd7a2af20ef2c5cbbed117b5b23cf1cfe022e051da",
+      "failedTest": "records what each side saw, only after the answer"
+    }
+  ],
+  "allKilled": true
+}

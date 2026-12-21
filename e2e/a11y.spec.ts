@@ -25,8 +25,10 @@ import {
  * substituted-SPK rejection, the dropped-OPK crossing with three legs and the
  * omitted-DH4 card, and the corrupted-EK_A path with mismatched secrets, red
  * byte-diff cells and a failed decrypt; a full key regeneration asserted to
- * change the material; two hover states; and a keyboard focus-visible ring
- * inside the live panel. Every one of those states is scanned, at desktop and
+ * change the material; two hover states; a keyboard focus-visible ring
+ * inside the live panel; and the Challenge with every folded part open, once
+ * after a finished batch and once after a run that stopped on an error.
+ * Every one of those states is scanned, at desktop and
  * phone width. There is one theme: the page pins dark before first paint and
  * builds no control that could change it, so a second theme pass would scan
  * the same rendering twice.
