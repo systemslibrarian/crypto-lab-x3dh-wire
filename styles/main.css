@@ -1156,6 +1156,6 @@ footer a {
   overflow-wrap: anywhere;
 }
 #further-reading h2 { margin-top: 0; }
-#further-reading ul { padding-left: 1.25rem; }
+#further-reading ul { list-style: disc; padding-left: 1.25rem; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.12em; }
