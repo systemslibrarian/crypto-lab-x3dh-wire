@@ -1,0 +1,70 @@
+{
+  "checkedUtc": "2026-12-21T13:09:21.931139+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "catalogId": "CL18696",
+      "catalogRowAtCheck": 43729,
+      "doi": "10.17487/RFC7748",
+      "crossrefDoi": "10.17487/rfc7748",
+      "title": "Elliptic Curves for Security",
+      "authors": [
+        "A. Langley",
+        "M. Hamburg",
+        "S. Turner"
+      ],
+      "year": "2016",
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc7748",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC7748",
+      "note": null
+    },
+    {
+      "catalogId": "CL18604",
+      "catalogRowAtCheck": 43637,
+      "doi": "10.17487/RFC5869",
+      "crossrefDoi": "10.17487/rfc5869",
+      "title": [
+        "HMAC-based Extract-and-Expand Key Derivation Function (HKDF)"
+      ],
+      "subtitle": [],
+      "authors": [
+        "H. Krawczyk",
+        "P. Eronen"
+      ],
+      "editors": [],
+      "year": 2010,
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc5869",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC5869",
+      "note": null
+    }
+  ],
+  "otherReferences": [
+    {
+      "label": "X3DH specification",
+      "citation": "Moxie Marlinspike, Trevor Perrin (ed.). The X3DH Key Agreement Protocol. Revision 1, 2016-11-04.",
+      "doi": null,
+      "catalogId": "CL18656",
+      "checkedUtc": "2026-12-21",
+      "officialSource": "https://signal.org/docs/specifications/x3dh/",
+      "linkLabel": "Official specification",
+      "noDoiReason": "No DOI is displayed for the cited specification; its official source and revision metadata are retained.",
+      "note": "The asynchronous key-agreement protocol reference.",
+      "title": "The X3DH Key Agreement Protocol",
+      "authors": [
+        "Moxie Marlinspike"
+      ],
+      "editors": [
+        "Trevor Perrin"
+      ],
+      "date": "2016-11-04",
+      "version": 1,
+      "catalogRowAtCheck": 43689,
+      "catalogYearAtCheck": 2016,
+      "editionNote": "Official revision metadata checked; bytes of the catalog’s stored copy were not compared."
+    }
+  ]
+}

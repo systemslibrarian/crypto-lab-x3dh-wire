@@ -1,0 +1,29 @@
+[
+  {
+    "label": "X3DH specification",
+    "citation": "Moxie Marlinspike, Trevor Perrin (ed.). The X3DH Key Agreement Protocol. Revision 1, 2016-11-04.",
+    "doi": null,
+    "catalogId": "CL18656",
+    "checkedUtc": "2026-12-21",
+    "officialSource": "https://signal.org/docs/specifications/x3dh/",
+    "linkLabel": "Official specification",
+    "noDoiReason": "No DOI is displayed for the cited specification; its official source and revision metadata are retained.",
+    "note": "The asynchronous key-agreement protocol reference."
+  },
+  {
+    "label": "X25519 primitive",
+    "citation": "A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016.",
+    "doi": "10.17487/RFC7748",
+    "catalogId": "CL18696",
+    "checkedUtc": "2026-12-21",
+    "note": "The underlying curve function and byte-encoding reference."
+  },
+  {
+    "label": "HKDF primitive",
+    "citation": "Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010.",
+    "doi": "10.17487/RFC5869",
+    "catalogId": "CL18604",
+    "checkedUtc": "2026-12-21",
+    "note": "The extract-and-expand KDF used by the handshake."
+  }
+]

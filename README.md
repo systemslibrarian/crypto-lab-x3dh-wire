@@ -108,3 +108,15 @@ Released under the [MIT License](./LICENSE).
 The workflow retains its full type, unit, build and browser gates. A successful
 request is not evidence of publication; inspect the run and actual public site.
 Failed requests retain their nonzero exit status.
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **X3DH specification.** Moxie Marlinspike, Trevor Perrin (ed.). The X3DH Key Agreement Protocol. Revision 1, 2016-11-04. [Official specification](https://signal.org/docs/specifications/x3dh/). The asynchronous key-agreement protocol reference.
+- **X25519 primitive.** A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. [doi:10.17487/RFC7748](https://doi.org/10.17487/RFC7748). The underlying curve function and byte-encoding reference.
+- **HKDF primitive.** Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). The extract-and-expand KDF used by the handshake.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
