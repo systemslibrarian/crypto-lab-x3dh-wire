@@ -879,7 +879,10 @@ export async function renderDemo() {
   };
   const rerender = async (focus: "panel" | "experiments" | "view" | "none" | { control: string }) => {
     const generation = ++renderGeneration;
+    const startingFocus = document.activeElement;
+    let preparing = false;
     if (transcript?.scenario !== state.scenario || transcript.seed !== state.seed) {
+      preparing = true;
       app.querySelector(".holds")?.remove();
       app.querySelector(".status-strip")?.replaceChildren();
       showTranscriptStatus("Preparing the new transcript…");
@@ -904,7 +907,21 @@ export async function renderDemo() {
     progress.textContent = "";
     aborted = data.status === "aborted";
     if (aborted) state.panelIndex = 0;
+    const active = document.activeElement;
+    const moved = preparing && active instanceof HTMLElement &&
+      active !== startingFocus && active !== document.body ? active : null;
+    const movedControl = moved?.id ? `#${CSS.escape(moved.id)}`
+      : moved?.dataset.step !== undefined ? `[data-step="${CSS.escape(moved.dataset.step)}"]`
+      : moved?.dataset.scenario !== undefined ? `[data-scenario="${CSS.escape(moved.dataset.scenario)}"]`
+      : null;
     app.innerHTML = renderAppShell(data, state);
+    // A slow new transcript should not undo keyboard navigation during the wait.
+    if (moved?.isConnected) return;
+    const replacement = movedControl && app.querySelector<HTMLElement>(`${movedControl}:not(:disabled)`);
+    if (replacement) {
+      replacement.focus({ preventScroll: true });
+      return;
+    }
     if (typeof focus === "object") {
       (app.querySelector<HTMLElement>(focus.control) ?? app.querySelector<HTMLElement>("#panel-host"))?.focus();
     } else if (focus === "panel") {
