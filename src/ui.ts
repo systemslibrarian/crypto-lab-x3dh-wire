@@ -17,7 +17,6 @@ type ProcessedDemoData = Extract<DemoData, { status: "processed" }>;
 // A newcomer drowns in 64-char hex, so full values collapse to head…tail with
 // a click-to-expand. The disclosure exposes the full value to assistive
 // technology when it is shown.
-let hexChipSequence = 0;
 function shortHex(hex: string): string {
   if (hex.length <= 20) return hex;
   return `${hex.slice(0, 8)}…${hex.slice(-8)}`;
@@ -29,10 +28,9 @@ function hexChip(bytes: Uint8Array | null, owner: "alice" | "bob" | "pub", secre
   }
   const hex = bytesToHex(bytes);
   const kind = secret ? "private" : "public";
-  const valueId = `hexchip-value-${++hexChipSequence}`;
   const short = shortHex(hex);
   const context = `${label}: ${byteType}, ${hex.length / 2} bytes.`;
-  return `<button type="button" class="hexchip hexchip--${owner} hexchip--${kind}" data-full="${hex}" data-short="${short}" data-context="${context}" aria-label="${context} ${short}. Show full hex." aria-pressed="false"><span class="hexchip-dot" aria-hidden="true"></span><span class="hexchip-hex" id="${valueId}">${short}</span></button>`;
+  return `<button type="button" class="hexchip hexchip--${owner} hexchip--${kind}" data-full="${hex}" data-short="${short}" data-context="${context}" aria-label="${context} ${short}. Show full hex." aria-pressed="false"><span class="hexchip-dot" aria-hidden="true"></span><span class="hexchip-hex">${short}</span></button>`;
 }
 
 // ── Key/value rows ───────────────────────────────────────────────────────
@@ -817,8 +815,6 @@ function wireHexChips() {
     const action = expanded ? "Show abbreviated hex." : "Show full hex.";
     chip.setAttribute("aria-label", `${chip.dataset.context} ${value}. ${action}`);
     chip.setAttribute("aria-pressed", String(expanded));
-    if (expanded) chip.setAttribute("aria-describedby", hexEl.id);
-    else chip.removeAttribute("aria-describedby");
   });
 }
 
