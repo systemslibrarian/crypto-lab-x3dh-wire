@@ -1,5 +1,5 @@
 {
-  "checkedUtc": "2026-12-21T13:09:21.931139+00:00",
+  "checkedUtc": "2026-12-22T00:31:58.239449+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
@@ -40,6 +40,46 @@
       "officialSource": "https://www.rfc-editor.org/info/rfc5869",
       "crossrefSource": "https://api.crossref.org/works/10.17487/RFC5869",
       "note": null
+    },
+    {
+      "doi": "10.6028/NIST.SP.800-38D",
+      "crossrefDoi": "10.6028/nist.sp.800-38d",
+      "title": "Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC",
+      "authors": [
+        "Morris J. Dworkin"
+      ],
+      "editors": [],
+      "year": 2007,
+      "publisher": "National Institute of Standards and Technology",
+      "citation": "Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007.",
+      "officialSource": "https://csrc.nist.gov/pubs/sp/800/38/d/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.SP.800-38D",
+      "catalogId": "CL11469",
+      "checkedUtc": "2026-12-22T00:31:58.238161+00:00",
+      "editionNote": "November 2007 final edition; full title and byline follow NIST. The existing documented omission of X3DH identity associated data remains unchanged.",
+      "catalogRowAtCheck": 35035,
+      "catalogIdentityStatus": "Previously verified exact-DOI catalog identity retained; the catalog was not independently re-reviewed in this batch."
+    },
+    {
+      "doi": "10.17487/RFC8032",
+      "crossrefDoi": "10.17487/rfc8032",
+      "title": "Edwards-Curve Digital Signature Algorithm (EdDSA)",
+      "authors": [
+        "S. Josefsson",
+        "I. Liusvaara"
+      ],
+      "editors": [],
+      "year": 2017,
+      "publisher": "RFC Editor",
+      "citation": "S. Josefsson, I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC 8032, RFC Editor, 2017.",
+      "officialSource": "https://www.rfc-editor.org/info/rfc8032",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC8032",
+      "catalogId": "CL18623",
+      "checkedUtc": "2026-12-22T00:31:58.239405+00:00",
+      "primaryMetadataSource": "https://www.rfc-editor.org/rfc/rfc8032.html",
+      "editionNote": "January 2017 Informational IRTF RFC. This is the Ed25519 component/verification reference; Signal’s separate XEdDSA specification defines XEdDSA.",
+      "catalogRowAtCheck": 43656,
+      "catalogIdentityStatus": "Previously verified exact-DOI catalog identity retained; the catalog was not independently re-reviewed in this batch."
     }
   ],
   "otherReferences": [
@@ -66,5 +106,6 @@
       "catalogYearAtCheck": 2016,
       "editionNote": "Official revision metadata checked; bytes of the catalog’s stored copy were not compared."
     }
-  ]
+  ],
+  "enrichmentScope": "Add directly relevant implementation references for existing message encryption and signature verification; preserve prior citations, protocol implementation choices and rollout acceptance states."
 }

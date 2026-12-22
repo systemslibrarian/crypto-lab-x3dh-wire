@@ -25,5 +25,21 @@
     "catalogId": "CL18604",
     "checkedUtc": "2026-12-21",
     "note": "The extract-and-expand KDF used by the handshake."
+  },
+  {
+    "label": "Initial-message authenticated encryption",
+    "citation": "Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007.",
+    "doi": "10.6028/NIST.SP.800-38D",
+    "catalogId": "CL11469",
+    "checkedUtc": "2026-12-22",
+    "note": "The AES-GCM specification for the first encrypted message. The page separately documents how its teaching message format differs from X3DH’s associated-data requirements."
+  },
+  {
+    "label": "Ed25519 verification background",
+    "citation": "S. Josefsson, I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC 8032, RFC Editor, 2017.",
+    "doi": "10.17487/RFC8032",
+    "catalogId": "CL18623",
+    "checkedUtc": "2026-12-22",
+    "note": "The Ed25519 encoding and verification reference behind the independent verification check described in the tests. The XEdDSA construction itself is defined by Signal’s separate specification."
   }
 ]
