@@ -135,7 +135,8 @@ function renderHoldsWhat(data: DemoData): string {
         Alice combines <strong>her own private keys</strong> with the
         <strong>public bundle</strong> fetched from the server. Bob later combines
         <strong>his private keys</strong> with the <strong>public keys</strong> Alice
-        sent — different material on each side, converging on one secret only when the offered keys are Bob's.
+        sent. In the honest walkthrough both sides derive the same secret. Alice establishes that the
+        session is with Bob by comparing the offered identity key with an authenticated reference.
         ${data.scenario.substituteBundle ? "Here the server substituted an attacker's complete bundle: Alice's DH values meet the attacker's, not Bob's." : ""}
       </p>
       <div class="holds-grid">

@@ -1,4 +1,5 @@
 import "crypto-lab-hidden-bit/experiments/style.css";
+import { addNativeKitNotice } from "./native-kit-notice";
 import {
   mountStudentWorkspace,
   type StudentExercise,
@@ -63,7 +64,7 @@ export const replaceBundle: StudentExercise<Uint8Array> = {
 
 export function mountX3dhChallenge(panel: HTMLElement): StudentWorkspace {
   panel.classList.add("student-workspace");
-  return mountStudentWorkspace(panel, {
+  const workspace = mountStudentWorkspace(panel, {
     exercises: [replaceBundle],
     kind: "Recover",
     level: "Intermediate",
@@ -95,4 +96,6 @@ export function mountX3dhChallenge(panel: HTMLElement): StudentWorkspace {
     pythonKit: { href: "x3dh-wire-python-kit.zip", label: "Download the Python kit" },
     exportFilename: "x3dh-wire-challenge.json"
   });
+  addNativeKitNotice(panel);
+  return workspace;
 }

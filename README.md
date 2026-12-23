@@ -62,7 +62,8 @@ site and is loaded only after the first run. This Python has no X25519 and no AE
 them as free methods. Those methods use only the values that the program passes in.
 
 **Python kit.** The panel links to `x3dh-wire-python-kit.zip`, which plays the same game on your own
-computer. It needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/), with
+computer. It needs Python 3.10 or newer and nothing else. Run only your own or trusted Python
+files. The kit executes them with your local account’s permissions. Its source is in [`python/`](python/), with
 its own [README](python/README.md).
 
 ## What Can Go Wrong
