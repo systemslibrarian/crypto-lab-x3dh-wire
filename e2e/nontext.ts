@@ -488,11 +488,11 @@ export async function auditNonText(page: Page, within = 'body *'): Promise<NonTe
       // them. Restricted to link-shaped BUTTONS — prose links identify
       // themselves by their text and are not 1.4.11 cases — and anything that
       // slips through still has to pass the "is it trying to draw itself as a
-      // control?" test below. This lab's `.badge` chips in the related-demos
-      // row are bordered and filled, but they carry neither `btn` nor `button`
-      // in their class, so under the fleet rule they are judged as prose links
-      // that identify themselves by their text; their ink is measured all the
-      // same by the 1.4.3 walk in `contrast.ts`.
+      // control?" test below. This lab's Related demos links
+      // (`.related-demos a`) are bordered pills, but they carry neither `btn`
+      // nor `button` in their class, so under the fleet rule they are judged as
+      // prose links that identify themselves by their text; their ink is
+      // measured all the same by the 1.4.3 walk in `contrast.ts`.
       'a[role=button]',
       'a[class*=btn]',
       'a[class*=button]',

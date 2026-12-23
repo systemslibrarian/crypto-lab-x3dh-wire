@@ -719,12 +719,14 @@ function renderStaticSections(): string {
       <p><strong>Forward secrecy from first message:</strong> ephemeral keys and consumed OPKs reduce damage from future key compromise.</p>
     </section>
 
-    <nav class="links-row" aria-label="Related demos and resources">
-      <a class="badge" href="https://github.com/systemslibrarian/crypto-lab-ratchet-wire" target="_blank" rel="noreferrer">Related: crypto-lab-ratchet-wire</a>
-      <a class="badge" href="https://github.com/systemslibrarian/crypto-compare" target="_blank" rel="noreferrer">Category: crypto-compare Key Agreement</a>
-      <a class="badge" href="https://github.com/systemslibrarian/crypto-lab" target="_blank" rel="noreferrer">crypto-lab landing page</a>
-      <a class="badge" href="https://github.com/systemslibrarian/crypto-lab-x3dh-wire" target="_blank" rel="noreferrer">GitHub: crypto-lab-x3dh-wire</a>
-    </nav>
+    <p class="guide-lead">Historical scope: Signal announced <a href="https://signal.org/blog/pqxdh/">PQXDH on September 19, 2023</a> for session setup, then <a href="https://signal.org/blog/spqr/">SPQR / Triple Ratchet on October 2, 2025</a> for continuing post-quantum ratcheting. This is the classical X3DH lesson. Quantum computers exist today. A fault-tolerant machine can still be too small or slow for Q-Day, when it could compromise an exchange like X25519 at real key sizes. Explore <a href="https://systemslibrarian.github.io/crypto-lab-pqxdh-wire/">PQXDH Wire</a> and <a href="https://systemslibrarian.github.io/crypto-lab-ratchet-wire/">Ratchet Wire</a>; the latter’s ML-KEM setup plus classical Double Ratchet is not SPQR. Announcement dates do not imply every session or adopter switched that day.</p>
+    <p class="guide-lead" id="research-update">Research update (15 November 2026):
+      <a href="https://www.usenix.org/conference/usenixsecurity26/presentation/truong">Truong, Terzo and Paterson (USENIX Security 2026)</a>
+      report that affected recipients saw a safety-number-change alert in the one-to-one incident they studied.
+      Comparing the displayed safety numbers in that case still showed a match.
+      Signal patched the reported issue. The example concerns how the application binds a session to an identity.
+      In Panel 1, the classroom pin compares the complete offered and trusted X25519 identity keys. The displayed SHA-256 fingerprints summarize those keys.
+    </p>
   `;
 }
 
@@ -768,24 +770,19 @@ function renderAppShell(data: DemoData, state: LabState): string {
       </header>
       <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
 
-      <p class="guide-lead">Historical scope: Signal announced <a href="https://signal.org/blog/pqxdh/">PQXDH on September 19, 2023</a> for session setup, then <a href="https://signal.org/blog/spqr/">SPQR / Triple Ratchet on October 2, 2025</a> for continuing post-quantum ratcheting. This is the classical X3DH lesson. Quantum computers exist today. A fault-tolerant machine can still be too small or slow for Q-Day, when it could compromise an exchange like X25519 at real key sizes. Explore <a href="https://systemslibrarian.github.io/crypto-lab-pqxdh-wire/">PQXDH Wire</a> and <a href="https://systemslibrarian.github.io/crypto-lab-ratchet-wire/">Ratchet Wire</a>; the latter’s ML-KEM setup plus classical Double Ratchet is not SPQR. Announcement dates do not imply every session or adopter switched that day.</p>
-      <p class="guide-lead" id="research-update">Research update (15 November 2026):
-        <a href="https://www.usenix.org/conference/usenixsecurity26/presentation/truong">Truong, Terzo and Paterson (USENIX Security 2026)</a>
-        report that affected recipients saw a safety-number-change alert in the one-to-one incident they studied.
-        Comparing the displayed safety numbers in that case still showed a match.
-        Signal patched the reported issue. The example concerns how the application binds a session to an identity.
-        In Panel 1, the classroom pin compares the complete offered and trusted X25519 identity keys. The displayed SHA-256 fingerprints summarize those keys.
-      </p>
+      <nav class="stepper exhibit-strip" aria-label="Exhibits">
+        <ol role="list">
+          ${PANEL_LABELS.map((label, idx) => {
+            const current = idx === panelIndex;
+            return `<li><button type="button" class="step-btn exhibit-strip-item ${current ? "active" : ""}" data-step="${idx}" aria-current="${current ? "step" : "false"}" ${data.status === "aborted" && idx > 0 ? "disabled" : ""}><span class="exhibit-strip-num" aria-hidden="true">${String(idx + 1).padStart(2, "0")}</span> ${label}</button></li>`;
+          }).join("")}
+          <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">${String(PANEL_LABELS.length + 1).padStart(2, "0")}</span> Challenge</a></li>
+        </ol>
+      </nav>
+
       <p class="guide-lead">Follow the five panels in order — each shows the real bytes at that step. Bob is offline until the last beat; watch Alice derive a shared secret he can later reconstruct.</p>
 
       ${renderHoldsWhat(data)}
-
-      <nav class="stepper" aria-label="Protocol step selector">
-        ${PANEL_LABELS.map((label, idx) => {
-          const current = idx === panelIndex;
-          return `<button class="step-btn ${current ? "active" : ""}" data-step="${idx}" aria-label="Panel ${idx + 1}: ${label}" aria-current="${current ? "step" : "false"}" ${data.status === "aborted" && idx > 0 ? "disabled" : ""}>Panel ${idx + 1}</button>`;
-        }).join("")}
-      </nav>
 
       <section id="panel-host" tabindex="-1" role="region" aria-label="Step ${panelIndex + 1} of ${PANEL_LABELS.length}: ${PANEL_LABELS[panelIndex]}">${renderPanel(data, state)}</section>
 
@@ -874,7 +871,7 @@ export async function renderDemo() {
       app.textContent = message;
     }
   };
-  const rerender = async (focus: "panel" | "experiments" | "view" | "none" | { control: string }) => {
+  const rerender = async (focus: "panel" | "strip" | "experiments" | "view" | "none" | { control: string }) => {
     const generation = ++renderGeneration;
     const startingFocus = document.activeElement;
     let preparing = false;
@@ -923,6 +920,11 @@ export async function renderDemo() {
       (app.querySelector<HTMLElement>(focus.control) ?? app.querySelector<HTMLElement>("#panel-host"))?.focus();
     } else if (focus === "panel") {
       document.querySelector<HTMLElement>("#panel-host")?.focus();
+    } else if (focus === "strip") {
+      // A cell of the exhibit strip opens its panel with the panel's top just under the top bar.
+      const panel = document.querySelector<HTMLElement>("#panel-host");
+      panel?.focus({ preventScroll: true });
+      panel?.scrollIntoView({ block: "start" });
     } else if (focus === "view") {
       app.querySelector<HTMLElement>('.view-btn[aria-pressed="true"]')?.focus();
     } else if (focus === "experiments") {
@@ -946,7 +948,7 @@ export async function renderDemo() {
     if (stepBtn) {
       if (stepBtn.disabled || aborted && stepBtn.dataset.step !== "0") return;
       state.panelIndex = Number(stepBtn.dataset.step ?? "0");
-      await rerender("panel");
+      await rerender("strip");
       return;
     }
     if (el.closest("#prev-panel")) {

@@ -4,10 +4,11 @@ import { expect, test } from '@playwright/test';
 
 test('the stepper follows the keyboard-focused panel button', async ({ page }) => {
   await page.goto('./');
-  const stepper = page.getByRole('navigation', { name: 'Protocol step selector' });
-  const first = stepper.getByRole('button', { name: 'Panel 1: Key Registry' });
-  const fourth = stepper.getByRole('button', { name: 'Panel 4: KDF + Shared Secret' });
-  const fifth = stepper.getByRole('button', { name: 'Panel 5: Handoff to Double Ratchet' });
+  // The stepper is the page's exhibit strip; its numbers are aria-hidden, so each button is named by its panel's title.
+  const stepper = page.getByRole('navigation', { name: 'Exhibits' });
+  const first = stepper.getByRole('button', { name: 'Key Registry', exact: true });
+  const fourth = stepper.getByRole('button', { name: 'KDF + Shared Secret', exact: true });
+  const fifth = stepper.getByRole('button', { name: 'Handoff to Double Ratchet', exact: true });
   const panel = page.locator('#panel-host');
 
   await first.focus();
@@ -46,7 +47,7 @@ test('the initiation step separates signature verification from identifying Bob'
 test('the final panel explains a skipped walkthrough and the two ratchet starting states', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('#unlock-experiments')).toBeDisabled();
-  await page.getByRole('button', { name: /^Panel 5:/ }).click();
+  await page.getByRole('button', { name: 'Handoff to Double Ratchet', exact: true }).click();
   await expect(page.locator('#unlock-experiments')).toBeEnabled();
 
   const gate = page.locator('.exp-gate');
@@ -104,7 +105,7 @@ test('student review: a stable transcript, byte labels and keyboard viewpoint', 
     .getByText('No one-time prekey (DH4 omitted)', { exact: true });
   await expect(optionalPrekey).toBeVisible();
   await expect(optionalPrekey).not.toHaveClass(/\bbad\b/);
-  await page.getByRole('button', { name: 'Panel 3: Diffie–Hellman Operations' }).click();
+  await page.getByRole('button', { name: 'Diffie–Hellman Operations', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Panel 3: Three DH Operations' })).toBeVisible();
 });
 
@@ -233,7 +234,7 @@ test('the ordinary transcript distinguishes the raw identity pin from its finger
   await expect(panel.getByRole('group', { name: 'Compare with trusted pin' })).toContainText('match');
   await expect(panel).toContainText('the pin verdict compares all 32 bytes');
 
-  await page.getByRole('button', { name: /^Panel 4:/ }).press('Enter');
+  await page.getByRole('button', { name: 'KDF + Shared Secret', exact: true }).press('Enter');
   const separator = panel.getByRole('button', { name: 'domain separator' });
   await expect(separator).toHaveAccessibleDescription(/32 bytes of 0xFF for X25519 and 57 bytes for X448/);
   await expect(separator).toHaveAccessibleDescription(/separates the HKDF input from XEdDSA’s internal hash inputs/);

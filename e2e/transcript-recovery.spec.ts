@@ -17,7 +17,7 @@ test('a temporary startup failure gives keyboard users a way to retry', async ({
   const retry = page.getByRole('button', { name: 'Retry lesson' });
   await expect(page.getByRole('alert')).toContainText('The transcript could not be prepared');
   await expect(retry).toBeFocused();
-  await expect(page.getByRole('navigation', { name: 'Protocol step selector' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Exhibits' })).toHaveCount(0);
   // The retry card fades in with `rise-in`; axe must measure the settled
   // colours, not a mid-animation blend that exists in no state of the page.
   await settle(page);
@@ -25,7 +25,7 @@ test('a temporary startup failure gives keyboard users a way to retry', async ({
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(checks.violations).toEqual([]);
   await retry.press('Enter');
-  await expect(page.getByRole('navigation', { name: 'Protocol step selector' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Exhibits' })).toBeVisible();
 });
 
 test('failed key regeneration retires the earlier handshake outcome', async ({ page }) => {

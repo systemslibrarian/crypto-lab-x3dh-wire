@@ -141,12 +141,6 @@ This is an **educational demonstration**, not a production cryptography library.
 
 Released under the [MIT License](./LICENSE).
 
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Publishing requests
 
 `npm run deploy` requests the existing `deploy.yml` workflow at `main`.
@@ -185,3 +179,9 @@ The page and this list share `src/reading.json`. Run `npm run reading:write` in 
 - [Hybrid Wire](https://systemslibrarian.github.io/crypto-lab-hybrid-wire/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

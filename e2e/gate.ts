@@ -219,20 +219,28 @@ export async function assertSingleBanner(page: Page): Promise<void> {
  * reliably visible to a source grep, because a role can be assigned as a JS
  * property in an element-creation helper rather than as markup. Ask the DOM.
  *
- * This lab builds every list in template strings in `ui.ts` — the
+ * This lab builds its lesson lists in template strings in `ui.ts` — the
  * `.primitive-chips` `<ul>` repeated on all five panels, the `.timeline` `<ol>`
  * on three of them, and the `.cross-labels` `<ul>` in Panel 3 — and none
- * carries a role. They are also never empty, so the second failure mode cannot
- * fire here today — which is a property of the content, not of the code, and
- * is exactly why the assertion is cheap enough to keep.
+ * carries a role. The shared layout's lists do: the exhibit strip's `<ol>`, and
+ * the generated Further reading and Related demos `<ul>`s, each carry
+ * `role="list"`, which restores the list semantics Safari drops from a list
+ * styled `list-style: none`. So the one explicit role allowed is `list`, and
+ * only on a list that has children: any other role still fails, and so does an
+ * empty `role="list"`, the second failure mode above.
  */
 export async function assertListSemantics(page: Page): Promise<void> {
   const broken = await page.$$eval('ul[role], ol[role]', (els) =>
-    els.map(
-      (e) => `${e.tagName.toLowerCase()}[role=${e.getAttribute('role')}] with ${e.children.length} children`
-    )
+    els
+      .filter((e) => e.getAttribute('role') !== 'list' || e.children.length === 0)
+      .map(
+        (e) => `${e.tagName.toLowerCase()}[role=${e.getAttribute('role')}] with ${e.children.length} children`
+      )
   );
-  expect(broken, 'an explicit role on a list deletes its list semantics').toEqual([]);
+  expect(
+    broken,
+    'an explicit non-list role on a list deletes its semantics; an empty role="list" fails aria-required-children'
+  ).toEqual([]);
 }
 
 /**
