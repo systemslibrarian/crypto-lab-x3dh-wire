@@ -11,6 +11,33 @@
     "note": "The asynchronous key-agreement protocol reference."
   },
   {
+    "label": "Formal security analysis of Signal's handshake",
+    "citation": "Katriel Cohn-Gordon, Cas Cremers, Benjamin Dowling, Luke Garratt, Douglas Stebila. A Formal Security Analysis of the Signal Messaging Protocol. IEEE European Symposium on Security and Privacy (EuroS&P), 2017, pp. 451-466.",
+    "doi": "10.1109/eurosp.2017.27",
+    "catalogId": "CL241",
+    "checkedUtc": "2026-12-23",
+    "note": "The first security analysis of Signal's key agreement and Double Ratchet as a multi-stage key exchange, with a proof that the protocol's core is secure in the authors' model: the handshake of Panels 1 to 4 and the handoff of Panel 5."
+  },
+  {
+    "label": "Malicious-server attack and the authentication ceremony",
+    "citation": "Amir Herzberg, Hemi Leibowitz, Kent Seamons, Elham Vaziripour, Justin Wu, Daniel Zappala. Secure Messaging Authentication Ceremonies Are Broken. IEEE Security & Privacy 19(2), 2021, pp. 29-37.",
+    "doi": "10.1109/msec.2020.3039727",
+    "catalogId": "CL30581",
+    "checkedUtc": "2026-12-23",
+    "note": "Explains that users of secure messaging apps are open to a hacked or malicious server unless they complete an authentication ceremony by hand, and describes why that ceremony is hard to use: the server that swaps Bob's whole bundle in the experiment and the Challenge, and the trusted-key comparison of Panel 1 that stops it."
+  },
+  {
+    "label": "Message injection attacks on Signal",
+    "citation": "Kien Tuong Truong, Noemi Terzo, Kenneth G. Paterson. Message Injection Attacks Against Signal. 35th USENIX Security Symposium (USENIX Security 26), 2026, pp. 4247-4266.",
+    "doi": null,
+    "catalogId": "TP002",
+    "checkedUtc": "2026-12-23",
+    "officialSource": "https://www.usenix.org/conference/usenixsecurity26/presentation/truong",
+    "linkLabel": "USENIX Security 2026 paper",
+    "noDoiReason": "USENIX Security papers carry no DOI; OpenAlex (W7242713904) lists this USENIX page as the published open-access version.",
+    "note": "Two attacks in which a malicious server injects messages into Signal conversations; after the first, users see a safety-number-change alert, yet the safety numbers they compare are correct. This is the study behind the page's research update: comparing keys, as the pin of Panel 1 does, is one part of binding a session to the right identity."
+  },
+  {
     "label": "X25519 primitive",
     "citation": "A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016.",
     "doi": "10.17487/RFC7748",

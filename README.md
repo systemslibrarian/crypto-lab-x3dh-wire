@@ -100,13 +100,6 @@ npm install
 npm run dev
 ```
 
-## Related Demos
-- [crypto-lab-ratchet-wire](https://systemslibrarian.github.io/crypto-lab-ratchet-wire/) — the Double Ratchet that takes over after X3DH establishes the initial secret.
-- [crypto-lab-key-exchange](https://systemslibrarian.github.io/crypto-lab-key-exchange/) — the Diffie-Hellman / ECDH / X25519 foundations X3DH is built from.
-- [crypto-lab-noise-pipe](https://systemslibrarian.github.io/crypto-lab-noise-pipe/) — the Noise framework's handshake patterns, an alternative key-agreement design.
-- [crypto-lab-mls-group](https://systemslibrarian.github.io/crypto-lab-mls-group/) — group key agreement (MLS/TreeKEM) for the many-party case.
-- [crypto-lab-hybrid-wire](https://systemslibrarian.github.io/crypto-lab-hybrid-wire/) — X25519 + ML-KEM-768 hybrid key exchange for post-quantum migration.
-
 ## Tests and Verification
 
 ```bash
@@ -165,7 +158,12 @@ Failed requests retain their nonzero exit status.
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **X3DH specification.** Moxie Marlinspike, Trevor Perrin (ed.). The X3DH Key Agreement Protocol. Revision 1, 2016-11-04. [Official specification](https://signal.org/docs/specifications/x3dh/). The asynchronous key-agreement protocol reference.
+- **Formal security analysis of Signal's handshake.** Katriel Cohn-Gordon, Cas Cremers, Benjamin Dowling, Luke Garratt, Douglas Stebila. A Formal Security Analysis of the Signal Messaging Protocol. IEEE European Symposium on Security and Privacy (EuroS&P), 2017, pp. 451-466. [doi:10.1109/eurosp.2017.27](https://doi.org/10.1109/eurosp.2017.27). The first security analysis of Signal's key agreement and Double Ratchet as a multi-stage key exchange, with a proof that the protocol's core is secure in the authors' model: the handshake of Panels 1 to 4 and the handoff of Panel 5.
+- **Malicious-server attack and the authentication ceremony.** Amir Herzberg, Hemi Leibowitz, Kent Seamons, Elham Vaziripour, Justin Wu, Daniel Zappala. Secure Messaging Authentication Ceremonies Are Broken. IEEE Security & Privacy 19(2), 2021, pp. 29-37. [doi:10.1109/msec.2020.3039727](https://doi.org/10.1109/msec.2020.3039727). Explains that users of secure messaging apps are open to a hacked or malicious server unless they complete an authentication ceremony by hand, and describes why that ceremony is hard to use: the server that swaps Bob's whole bundle in the experiment and the Challenge, and the trusted-key comparison of Panel 1 that stops it.
+- **Message injection attacks on Signal.** Kien Tuong Truong, Noemi Terzo, Kenneth G. Paterson. Message Injection Attacks Against Signal. 35th USENIX Security Symposium (USENIX Security 26), 2026, pp. 4247-4266. [USENIX Security 2026 paper](https://www.usenix.org/conference/usenixsecurity26/presentation/truong). Two attacks in which a malicious server injects messages into Signal conversations; after the first, users see a safety-number-change alert, yet the safety numbers they compare are correct. This is the study behind the page's research update: comparing keys, as the pin of Panel 1 does, is one part of binding a session to the right identity.
 - **X25519 primitive.** A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. [doi:10.17487/RFC7748](https://doi.org/10.17487/RFC7748). The underlying curve function and byte-encoding reference.
 - **HKDF primitive.** Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). The extract-and-expand KDF used by the handshake.
 - **Initial-message authenticated encryption.** Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007. [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D). The AES-GCM specification for the first encrypted message. The page separately documents how its teaching message format differs from X3DH’s associated-data requirements.
@@ -174,3 +172,16 @@ Failed requests retain their nonzero exit status.
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Ratchet Wire](https://systemslibrarian.github.io/crypto-lab-ratchet-wire/)
+- [PQXDH Wire](https://systemslibrarian.github.io/crypto-lab-pqxdh-wire/)
+- [Key Exchange](https://systemslibrarian.github.io/crypto-lab-key-exchange/)
+- [Noise Pipe](https://systemslibrarian.github.io/crypto-lab-noise-pipe/)
+- [MLS Group](https://systemslibrarian.github.io/crypto-lab-mls-group/)
+- [Hybrid Wire](https://systemslibrarian.github.io/crypto-lab-hybrid-wire/)
+
+<!-- END GENERATED RELATED DEMOS -->

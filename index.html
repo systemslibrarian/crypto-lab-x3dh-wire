@@ -169,9 +169,12 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction references and implementation specifications for the protocols used in this lab.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
       <li><strong>X3DH specification.</strong> Moxie Marlinspike, Trevor Perrin (ed.). The X3DH Key Agreement Protocol. Revision 1, 2016-11-04. <a href="https://signal.org/docs/specifications/x3dh/" target="_blank" rel="noopener noreferrer">Official specification</a>. The asynchronous key-agreement protocol reference.</li>
+      <li><strong>Formal security analysis of Signal&#39;s handshake.</strong> Katriel Cohn-Gordon, Cas Cremers, Benjamin Dowling, Luke Garratt, Douglas Stebila. A Formal Security Analysis of the Signal Messaging Protocol. IEEE European Symposium on Security and Privacy (EuroS&amp;P), 2017, pp. 451-466. <a href="https://doi.org/10.1109/eurosp.2017.27" target="_blank" rel="noopener noreferrer">doi:10.1109/eurosp.2017.27</a>. The first security analysis of Signal&#39;s key agreement and Double Ratchet as a multi-stage key exchange, with a proof that the protocol&#39;s core is secure in the authors&#39; model: the handshake of Panels 1 to 4 and the handoff of Panel 5.</li>
+      <li><strong>Malicious-server attack and the authentication ceremony.</strong> Amir Herzberg, Hemi Leibowitz, Kent Seamons, Elham Vaziripour, Justin Wu, Daniel Zappala. Secure Messaging Authentication Ceremonies Are Broken. IEEE Security &amp; Privacy 19(2), 2021, pp. 29-37. <a href="https://doi.org/10.1109/msec.2020.3039727" target="_blank" rel="noopener noreferrer">doi:10.1109/msec.2020.3039727</a>. Explains that users of secure messaging apps are open to a hacked or malicious server unless they complete an authentication ceremony by hand, and describes why that ceremony is hard to use: the server that swaps Bob&#39;s whole bundle in the experiment and the Challenge, and the trusted-key comparison of Panel 1 that stops it.</li>
+      <li><strong>Message injection attacks on Signal.</strong> Kien Tuong Truong, Noemi Terzo, Kenneth G. Paterson. Message Injection Attacks Against Signal. 35th USENIX Security Symposium (USENIX Security 26), 2026, pp. 4247-4266. <a href="https://www.usenix.org/conference/usenixsecurity26/presentation/truong" target="_blank" rel="noopener noreferrer">USENIX Security 2026 paper</a>. Two attacks in which a malicious server injects messages into Signal conversations; after the first, users see a safety-number-change alert, yet the safety numbers they compare are correct. This is the study behind the page&#39;s research update: comparing keys, as the pin of Panel 1 does, is one part of binding a session to the right identity.</li>
       <li><strong>X25519 primitive.</strong> A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. <a href="https://doi.org/10.17487/RFC7748" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC7748</a>. The underlying curve function and byte-encoding reference.</li>
       <li><strong>HKDF primitive.</strong> Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. <a href="https://doi.org/10.17487/RFC5869" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC5869</a>. The extract-and-expand KDF used by the handshake.</li>
       <li><strong>Initial-message authenticated encryption.</strong> Morris J. Dworkin. Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC. NIST SP 800-38D, 2007. <a href="https://doi.org/10.6028/NIST.SP.800-38D" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.SP.800-38D</a>. The AES-GCM specification for the first encrypted message. The page separately documents how its teaching message format differs from X3DH’s associated-data requirements.</li>
@@ -180,6 +183,21 @@
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ratchet-wire/">Ratchet Wire</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-pqxdh-wire/">PQXDH Wire</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-key-exchange/">Key Exchange</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-noise-pipe/">Noise Pipe</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-mls-group/">MLS Group</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-hybrid-wire/">Hybrid Wire</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer style="text-align:center; padding: 1.5rem; font-size: 0.85rem; margin-top: 2rem;">
       <p class="footer-related">

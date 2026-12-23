@@ -80,6 +80,47 @@
       "editionNote": "January 2017 Informational IRTF RFC. This is the Ed25519 component/verification reference; Signal’s separate XEdDSA specification defines XEdDSA.",
       "catalogRowAtCheck": 43656,
       "catalogIdentityStatus": "Previously verified exact-DOI catalog identity retained; the catalog was not independently re-reviewed in this batch."
+    },
+    {
+      "doi": "10.1109/eurosp.2017.27",
+      "title": "A Formal Security Analysis of the Signal Messaging Protocol",
+      "authors": [
+        "Katriel Cohn-Gordon",
+        "Cas J. F. Cremers",
+        "Benjamin Dowling",
+        "Luke Garratt",
+        "Douglas Stebila"
+      ],
+      "year": 2017,
+      "venue": "IEEE European Symposium on Security and Privacy (EuroS&P)",
+      "pages": "451-466",
+      "catalogId": "CL241",
+      "citation": "Katriel Cohn-Gordon, Cas Cremers, Benjamin Dowling, Luke Garratt, Douglas Stebila. A Formal Security Analysis of the Signal Messaging Protocol. IEEE European Symposium on Security and Privacy (EuroS&P), 2017, pp. 451-466.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/eurosp.2017.27",
+      "editionNote": "Catalog row CL241 is the 2016 IACR ePrint version (2016/1013) with no DOI; the same title and first author were published at EuroS&P 2017, cited here by its DOI. OpenAlex abstract read."
+    },
+    {
+      "doi": "10.1109/msec.2020.3039727",
+      "title": "Secure Messaging Authentication Ceremonies Are Broken",
+      "authors": [
+        "Amir Herzberg",
+        "Hemi Leibowitz",
+        "Kent E. Seamons",
+        "Elham Vaziripour",
+        "Justin Wu",
+        "Daniel Zappala"
+      ],
+      "year": 2021,
+      "venue": "IEEE Security & Privacy",
+      "volume": "19",
+      "issue": "2",
+      "pages": "29-37",
+      "catalogId": "CL30581",
+      "citation": "Amir Herzberg, Hemi Leibowitz, Kent Seamons, Elham Vaziripour, Justin Wu, Daniel Zappala. Secure Messaging Authentication Ceremonies Are Broken. IEEE Security & Privacy 19(2), 2021, pp. 29-37.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/msec.2020.3039727",
+      "editionNote": "OpenAlex gives publication year 2020 (early access); the catalog row and the issue, volume 19 number 2, give 2021. OpenAlex abstract read."
     }
   ],
   "otherReferences": [
@@ -105,6 +146,28 @@
       "catalogRowAtCheck": 43689,
       "catalogYearAtCheck": 2016,
       "editionNote": "Official revision metadata checked; bytes of the catalog’s stored copy were not compared."
+    },
+    {
+      "label": "Message injection attacks on Signal",
+      "citation": "Kien Tuong Truong, Noemi Terzo, Kenneth G. Paterson. Message Injection Attacks Against Signal. 35th USENIX Security Symposium (USENIX Security 26), 2026, pp. 4247-4266.",
+      "doi": null,
+      "catalogId": "TP002",
+      "checkedUtc": "2026-12-23",
+      "officialSource": "https://www.usenix.org/conference/usenixsecurity26/presentation/truong",
+      "linkLabel": "USENIX Security 2026 paper",
+      "noDoiReason": "USENIX Security papers carry no DOI; OpenAlex (W7242713904) lists this USENIX page as the published open-access version.",
+      "note": "Two attacks in which a malicious server injects messages into Signal conversations; after the first, users see a safety-number-change alert, yet the safety numbers they compare are correct. This is the study behind the page's research update: comparing keys, as the pin of Panel 1 does, is one part of binding a session to the right identity.",
+      "title": "Message Injection Attacks Against Signal",
+      "authors": [
+        "Kien Tuong Truong",
+        "Noemi Terzo",
+        "Kenneth G. Paterson"
+      ],
+      "year": 2026,
+      "venue": "35th USENIX Security Symposium (USENIX Security 26)",
+      "pages": "4247-4266",
+      "metadataSource": "https://api.openalex.org/works/W7242713904",
+      "editionNote": "Catalog row TP002 is the IACR ePrint version (2026/484); the USENIX Security 2026 version, open access without a DOI, is cited. OpenAlex abstract read."
     }
   ],
   "enrichmentScope": "Add directly relevant implementation references for existing message encryption and signature verification; preserve prior citations, protocol implementation choices and rollout acceptance states."
