@@ -680,14 +680,10 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await assertSingleBanner(page);
   await assertListSemantics(page);
 
-  // Both skip links exist and point at ids that exist. axe's skip-link rule is
-  // best-practice, not WCAG-tagged, so `withTags` never runs it — a skip link
-  // aimed at a missing element is exactly the kind of thing a green axe run
-  // says nothing about. This page has TWO, with DIFFERENT targets: the shared
-  // bar's goes to `#app` and the lab's own goes to `#main-content`.
+  // Keep the bypass unique and its target focusable during lesson loading.
+  await expect(page.getByRole('link', { name: /^Skip to/ })).toHaveCount(1);
   await expect(page.locator('a.cl-skip-link')).toHaveAttribute('href', '#app');
-  await expect(page.locator('a.skip-link')).toHaveAttribute('href', '#main-content');
-  await expect(page.locator('#app')).toHaveCount(1);
+  await expect(page.locator('#app')).toHaveAttribute('tabindex', '-1');
 
   // ── No theme control is BUILT any more ──────────────────────────────────
   // This used to assert the lab's own `#theme-toggle` was in the DOM and could
@@ -826,15 +822,16 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await scanAt('arrival — Panel 1, signature valid, chips collapsed, break-it gate locked');
 
-  // ── The two skip links, focused ─────────────────────────────────────────
+  // ── Keyboard bypass of the shared navigation ───────────────────────────
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
   await page.keyboard.press('Tab');
   await expect(page.locator('a.cl-skip-link')).toBeFocused();
-  await scanAt('shared skip link focused, slid into view');
+  await scanAt('skip link focused, slid into view');
 
-  await page.locator('a.skip-link').focus();
-  await expect(page.locator('a.skip-link')).toBeFocused();
-  await scanAt('the lab own skip link focused, slid down from top:-100%');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#app')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#app .challenge-callout a')).toBeFocused();
 
   // ── A glossary popover, held open the way a reader opens it ─────────────
   const gloss = page.locator('#panel-host .gloss').first();

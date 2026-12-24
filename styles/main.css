@@ -66,24 +66,6 @@
   }
 }
 
-/* ── Skip link (ADA) ── */
-.skip-link {
-  position: absolute;
-  top: -100%;
-  left: 1rem;
-  z-index: 1000;
-  background: var(--accent);
-  color: #000;
-  padding: 0.6rem 1.2rem;
-  border-radius: 0 0 0.5rem 0.5rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.skip-link:focus {
-  top: 0;
-}
-
 /* ── Loading ── */
 .visually-hidden {
   position: absolute;
@@ -478,7 +460,6 @@ code {
 
 
 /* ═══ Accessibility: WCAG AA contrast overrides (auto-added) ═══ */
-[data-theme="light"] .skip-link { background-color: #208662; } /* was #0a7a52 on #000000 = 3.92:1 → 4.65:1 */
 
 /* ═══════════════════════════════════════════════════════════════
    INTERACTIVE LAB — teaching visualization layer

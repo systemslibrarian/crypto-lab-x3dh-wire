@@ -551,13 +551,9 @@ export async function auditContrast(page: Page, within = 'body *'): Promise<Cont
       const r = rectOf(el);
       if (r.width <= 0 || r.height <= 0) return false;
       // Text parked off the left/top edge of the page paints no pixels. This is
-      // the WCAG-sanctioned "visually hidden until focused" idiom, and this page
-      // has TWO of them: the shared header's `.cl-skip-link` parks at
-      // `top:-3rem`, and the lab's own `.skip-link` (which targets
-      // `#main-content`, where the shared one targets `#app`) parks at
-      // `top:-100%`. Measuring a parked copy invents a failure for text that
-      // is not on screen; the focused rendering is a real state and the gate
-      // scans both explicitly instead.
+      // the WCAG-sanctioned "visually hidden until focused" idiom. The shared
+      // skip link parks above the page until focus reveals it. The gate scans
+      // its visible focused state explicitly.
       // Document space, NOT viewport space. `getBoundingClientRect()` is
       // relative to the viewport, so after Playwright scrolls a control into
       // view every element ABOVE the viewport has `bottom <= 0` and this guard

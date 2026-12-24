@@ -13,7 +13,7 @@ import {
  *
  * The lab is driven along everything it teaches: the arrival state, where the
  * page sits on Panel 1 with a valid signature, every hex chip collapsed and
- * the break-it experiments locked; both skip links focused; a glossary
+ * the break-it experiments locked; the shared skip link focused and activated; a glossary
  * popover held open on hover; a hex chip expanded to its full 32-byte value;
  * a kv row focused, which is the keyboard route into the rows that scroll at
  * 380px; all five panels scanned while each is the live panel — including the
